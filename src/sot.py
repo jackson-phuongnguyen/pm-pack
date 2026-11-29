@@ -25,7 +25,7 @@ SOT = [
     ("TRACKER", "Roadmap", "Now / Next / Later gắn outcome", "PO", "Hàng tháng"),
     ("TRACKER", "Backlog", "Item đã chấm điểm ưu tiên (RICE), quyết định làm / sau / bỏ", "PO", "Hàng tuần"),
     ("TRACKER", "RAID", "Risks, Assumptions, Issues, Dependencies – owner & ngày xem lại", "PO", "Hàng tuần"),
-    ("TRACKER", "Tasks", "Link board Jira / Lark Task (không chép lại)", "Eng lead + PO", "Hàng ngày"),
+    ("TRACKER", "Tasks", "Link board quản lý task – Jira / Linear / Asana… (không chép lại)", "Eng lead + PO", "Hàng ngày"),
     ("TRACKER", "Decision Log", "Quyết định: nội dung, người quyết, lý do, phương án bị loại", "PO", "Mỗi quyết định"),
     ("TRACKER", "GTM Updates", "Positioning, launch plan, campaign, enablement", "PO + Marketing", "Theo launch"),
     ("TRACKER", "Experiments", "Danh sách A/B test: thiết kế, trạng thái, kết quả, bài học", "PO + Data", "Mỗi experiment"),
@@ -34,18 +34,16 @@ SOT = [
     ("ENGAGEMENT", "Insights", "Insight đã tổng hợp, có bằng chứng & trích dẫn", "PO", "Hàng tuần"),
     ("ENGAGEMENT", "Meeting Minutes", "Biên bản họp với stakeholder, action items", "PO", "Sau mỗi buổi"),
     ("ENGAGEMENT", "Stakeholders", "Stakeholder map, nhịp & kênh giao tiếp từng người", "PO", "Hàng quý"),
-    ("SPECS", "Mobile", "PRD, design, tracking plan – khu vực Mobile", "PO phụ trách", "Theo tính năng"),
-    ("SPECS", "AR", "PRD, design, tracking plan – khu vực AR", "PO phụ trách", "Theo tính năng"),
-    ("SPECS", "Expense", "PRD, design, tracking plan – khu vực Expense", "PO phụ trách", "Theo tính năng"),
-    ("SPECS", "Platform", "PRD, design, tracking plan – khu vực Platform", "PO phụ trách", "Theo tính năng"),
-    ("SPECS", "Agent Plugin", "PRD, design, tracking plan – khu vực Agent Plugin", "PO phụ trách", "Theo tính năng"),
+    ("SPECS", "Product Area 1", "PRD, design, tracking plan của khu vực sản phẩm 1 (đổi tên theo khu vực thật)", "PO phụ trách", "Theo tính năng"),
+    ("SPECS", "Product Area 2", "PRD, design, tracking plan của khu vực sản phẩm 2 (đổi tên theo khu vực thật)", "PO phụ trách", "Theo tính năng"),
+    ("SPECS", "Product Area 3", "PRD, design, tracking plan của khu vực sản phẩm 3 (thêm dòng nếu cần)", "PO phụ trách", "Theo tính năng"),
 ]
 
 stages = [importlib.import_module(f"stage{i}").STAGE for i in range(1, 8)]
 
 
 def uses(name, field):
-    key = "Specs" if name in {"Mobile", "AR", "Expense", "Platform", "Agent Plugin"} else name
+    key = "Specs" if name in {"Product Area 1", "Product Area 2", "Product Area 3"} else name
     out = []
     for st in stages:
         for s in st["steps"]:
@@ -107,7 +105,7 @@ for g, name, what, owner, freq in SOT:
     r += 1
 r += 1
 ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=9)
-put(ws, r, 1, "Ví dụ điền Link: https://<workspace>.larksuite.com/sheets/xxxx  –  có thể là sheet, folder, board, dashboard. Ô vàng = ô cần điền (Link, Owner).",
+put(ws, r, 1, "Ví dụ điền Link: https://<công cụ của team>/<sheet | folder | board>  –  có thể là sheet, folder, board, dashboard. Ô vàng = ô cần điền (Link, Owner).",
     Font(name=F, size=9, italic=True, color="6B7280"))
 ws.freeze_panes = "C4"
 ws.sheet_properties.pageSetUpPr.fitToPage = True

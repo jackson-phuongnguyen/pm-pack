@@ -142,7 +142,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 </div>
 {sot_html}
 {sections}
-</main><footer>Product Development Playbook · Worksheet .xlsx import được vào Lark Sheets / Google Sheets / Excel.</footer>
+</main><footer>Product Development Playbook · Worksheet .xlsx import được vào Google Sheets / Excel / Lark Sheets.</footer>
 </body></html>"""
 open("site/index.html", "w").write(page)
 open("site/.nojekyll", "w").write("")

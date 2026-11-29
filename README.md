@@ -4,7 +4,7 @@ Quy trình phát triển sản phẩm 7 stage, 47 step. Mỗi step có: Câu h�
 
 - **Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
 - **Source of Truth Directory:** [`files/0-source-of-truth-directory.xlsx`](files/0-source-of-truth-directory.xlsx) – template, tự điền link & owner.
-- **Worksheet (.xlsx):** thư mục [`files/`](files/) – import được vào Lark Sheets / Google Sheets / Excel.
+- **Worksheet (.xlsx):** thư mục [`files/`](files/) – import được vào Google Sheets / Excel / Lark Sheets.
 
 | # | Stage | Output | PIC | Tần suất |
 |---|---|---|---|---|
