@@ -1,4 +1,5 @@
 """Bổ sung cho người mới: bảng ngang, người làm cùng, kết luận mẫu, glossary."""
+import ai as _ai
 
 # Step có trường lặp nhiều dòng → hiển thị thành bảng ngang. Mỗi nhóm = danh sách index trường (theo thứ tự trong tpl).
 TABLES = {
@@ -140,6 +141,11 @@ GLOSSARY = [
  ("Decision Log", "SoT ghi quyết định: nội dung, người quyết, lý do, phương án bị loại."),
  ("Human gate", "Điểm chỉ con người được quyết; agent chỉ đề xuất."),
 ]
+
+COLLAB.update(_ai.COLLAB)
+CONCL_EX.update(_ai.CONCL_EX)
+GLOSSARY += [g for g in _ai.GLOSSARY_AI if g[0] not in {t for t, _ in GLOSSARY}]
+TABLES.update({})
 
 import re as _re
 

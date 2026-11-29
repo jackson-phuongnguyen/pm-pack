@@ -32,22 +32,24 @@ LOOPS = [
 5. Mỗi 30 phút: nhắc incident lead cập nhật trạng thái, ghi timeline.
 6. Khi đã xử lý: soạn postmortem nháp (timeline, root cause, action có owner & hạn) theo format blameless."""),
  dict(key="Daily Pulse", tab="Daily Pulse", cadence="Daily", trigger="Lịch 9:00 mỗi ngày làm việc",
-  input=["Dashboards (NSM, input metric, guardrail)", "Experiments (danh sách đang chạy)", "OKR (ngưỡng tham chiếu)"],
+  input=["Dashboards (NSM, input metric, guardrail)", "Experiments (danh sách đang chạy)", "OKR (ngưỡng tham chiếu)", "AI Companion (nếu có AI: metric & ngưỡng AI-1)"],
   owner="PO",
   gate="Không (chỉ thông tin); PO quyết có hành động hay không",
-  escalate="Metric vượt ngưỡng cảnh báo, hoặc guardrail xấu đi 2 ngày liên tiếp",
+  escalate="Metric vượt ngưỡng cảnh báo, hoặc guardrail xấu đi 2 ngày liên tiếp; AI: tỉ lệ fallback / chi phí vượt ngân sách AI-S",
   people="PO, team sản phẩm",
   channel="Group chat của team (vd #team-product)",
   owner_time="~2 phút/ngày", sla="Trong ngày",
   fields=[("NSM (giá trị · Δ so hôm qua · Δ WoW)", "52.1k bài · +1.2% · +3.0%"), ("Input metrics bất thường", "Tỉ lệ hoàn thành bài −4% WoW"),
           ("Guardrail", "Tắt thông báo 2.1% (ngưỡng 3%) – OK"), ("Experiment đủ sample", "EXP-07 đủ sample, chờ readout"),
+          ("AI quality (nếu có AI)", "Fallback 0.4% · latency p95 180ms · không dấu hiệu drift"),
           ("Cần PO làm gì", "Xem drop hoàn thành bài ở cấp độ B1")],
   task="""1. Đọc NSM, input metric và guardrail; so với hôm qua, cùng kỳ tuần trước và ngưỡng đã cấu hình.
 2. Chỉ nêu metric lệch khỏi ngưỡng hoặc thay đổi > 2 độ lệch chuẩn; không liệt kê metric bình thường.
 3. Kiểm danh sách experiment: cái nào đã đủ sample / tới ngày kết thúc → ghi để Release Follow-up xử lý.
-4. Viết 1 dòng "Cần PO làm gì"; nếu không có gì thì ghi "Không cần hành động"."""),
+4. Nếu sản phẩm có AI Companion: đọc online metric & guardrail AI-1, latency / chi phí so với ngân sách AI-S, tỉ lệ fallback; nêu dấu hiệu drift (metric giảm dần nhiều ngày).
+5. Viết 1 dòng "Cần PO làm gì"; nếu không có gì thì ghi "Không cần hành động"."""),
  dict(key="Weekly Review", tab="Weekly Review", cadence="Weekly", trigger="Lịch thứ 2, 9:30",
-  input=["Feedback (CS ticket, in-app, store review)", "Bug", "OKR", "RAID", "Backlog", "Tasks (sprint tới)", "Customer Interviews"],
+  input=["Feedback (CS ticket, in-app, store review)", "Bug", "OKR", "RAID", "Backlog", "Tasks (sprint tới)", "Customer Interviews", "Traces & AI Companion (nếu có AI)"],
   owner="PO",
   gate="PO chọn cải tiến đưa vào sprint; team chốt cam kết sprint",
   escalate="KR at-risk 2 tuần liên tiếp; chủ đề feedback tăng > 30% hoặc liên quan tiền / dữ liệu",
@@ -57,13 +59,15 @@ LOOPS = [
   fields=[("Tuần", "2026-W49"), ("Top 3 chủ đề feedback (số · Δ)", "Không đổi được giờ nhắc 230 (+40%) · …"),
           ("KR status", "KR1 on-track 62% · KR2 at-risk"), ("Rủi ro / phụ thuộc tới hạn", "API Notification – hạn 20/12"),
           ("Sprint tới: item chưa sẵn sàng", "2 item thiếu AC"), ("Top 3 cải tiến đề xuất", "Nút đổi giờ ra màn lộ trình (ICE 8) · …"),
-          ("User interview tuần này", "3 lịch đã đặt")],
+          ("User interview tuần này", "3 lịch đã đặt"),
+          ("AI: ca lỗi mới từ sampled review", "6/40 mẫu lỗi – 4 ở khâu Retrieve (user mới) → đề xuất thêm vào eval set v2")],
   task="""1. Gom feedback 7 ngày qua từ mọi kênh, gắn tag theo bộ tag cố định, đếm và so với tuần trước; lấy 2 trích dẫn cho mỗi chủ đề top 3.
 2. Cập nhật từng KR: giá trị hiện tại, % tiến độ, on-track / at-risk.
 3. Liệt kê rủi ro và phụ thuộc trong RAID tới hạn xem lại trong 7 ngày tới.
 4. Kiểm item đầu backlog cho sprint tới: thiếu AC, design hay estimate thì liệt kê.
 5. Đề xuất top 3 cải tiến (mỗi cái: vấn đề, metric kỳ vọng, điểm ICE, nguồn bằng chứng).
-6. Mời 1–3 user phù hợp câu hỏi đang mở để phỏng vấn trong tuần (soạn tin mời, chưa gửi nếu PO chưa duyệt)."""),
+6. Mời 1–3 user phù hợp câu hỏi đang mở để phỏng vấn trong tuần (soạn tin mời, chưa gửi nếu PO chưa duyệt).
+7. Nếu sản phẩm có AI: lấy mẫu 20–50 output / trace trong tuần, đánh dấu đạt / lỗi theo định nghĩa "tốt" ở AI-1, xếp lỗi theo 5 khâu (AI-S); đề xuất ca thêm vào eval set (AI-2); chất lượng tụt so với lần đã ĐẠT cổng → đề xuất mở Bug AI."""),
  dict(key="Release Follow-up", tab="Release Follow-up", cadence="Theo sự kiện", trigger="Mỗi release: T0, T+2 tuần, T+6 tuần",
   input=["Releases", "Specs (PRD: mục tiêu & metric)", "Experiments", "Dashboards", "OKR"],
   owner="PO của tính năng",

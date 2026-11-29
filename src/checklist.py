@@ -15,9 +15,10 @@ FILL = PatternFill("solid", fgColor="FFF59D")
 RISK = PatternFill("solid", fgColor="FEE2E2")
 WRAP = Alignment(wrap_text=True, vertical="top")
 
+import ai
 stages = [importlib.import_module(f"stage{i}").STAGE for i in range(1, 8)]
 STEP, STG = {}, {}
-for st in stages:
+for st in stages + [ai.STAGE]:
     for s in st["steps"]:
         STEP[s["id"]] = s
         STG[s["id"]] = st
@@ -26,11 +27,20 @@ FILE = {st["num"]: f'{st["num"]}-' + "-".join(st["name"].lower().replace("&", " 
 # Mỗi dòng: (step id hoặc None, việc cần làm (None = câu hỏi của step), done khi (None = format kết luận), kind)
 # kind: "" = bắt buộc, "risk" = bắt buộc nếu đụng tiền / dữ liệu / khuyến mãi, "opt" = tuỳ chọn
 DEV = ["3.1", "3.2", "3.3", "4.5", "3.4", "4.3", "3.5", "3.6", "4.1", "4.4", "4.2", "5.1", "5.2", "5.6", "4.6", "5.3", "5.4"]
+DEV_AI = ["3.1", "AI-1", "3.2", "AI-2", "3.3", "4.5", "3.4", "AI-S", "4.3", "3.5", "3.6", "4.1", "AI-3", "4.4", "4.2", "5.1", "5.2", "5.6", "AI-4", "4.6", "5.3", "5.4"]
+AI_TASK = {"AI-1": "Định nghĩa output tốt, online / offline metric, guardrail, ngưỡng 'đủ tốt'",
+           "AI-2": "Lập eval set (nguồn, slice, ca khó) & cách chấm",
+           "AI-S": "Thiết kế hệ thống AI 5 khâu: harness, data, memory, context, ngân sách, fallback",
+           "AI-3": "Cổng offline: thắng baseline, không slice nào tệ đi – phải ĐẠT trước A/B",
+           "AI-4": "Rủi ro AI + shadow / canary + kill switch – có sign-off"}
 TYPES = [
  dict(tab="Bug", name="Bug", layer="Development", when="Có thứ đang chạy sai so với spec (không ở mức sự cố).",
       timeline="Vài giờ – vài ngày", final="Bản sửa đã release, QA xác nhận",
       rows=[
-        ("3.1", "Viết bug report: bước tái hiện, kỳ vọng vs thực tế, severity, số user bị ảnh hưởng", "Eng tái hiện được, severity đã chốt", ""),
+        ("3.1", "Viết bug report: bước tái hiện, kỳ vọng vs thực tế, severity, số user bị ảnh hưởng. Bug AI: chất lượng tụt so với lần đã ĐẠT cổng", "Eng tái hiện được, severity đã chốt", ""),
+        ("AI-2", "Bug AI: thêm ca lỗi vào eval set (tăng version)", None, "ai"),
+        ("AI-S", "Bug AI: chẩn đoán lỗi nằm ở khâu nào (Understand / Retrieve / Infer / Act / Learn)", None, "ai"),
+        ("AI-3", "Bug AI: chạy lại cổng offline – ca lỗi pass, không regression ca cũ", None, "ai"),
         ("4.2", "QA xác nhận đã sửa + regression phần liên quan", "Test pass, không phát sinh lỗi mới", ""),
         ("4.5", "Bug liên quan tiền / dữ liệu: báo Risk", "Risk xác nhận", "risk"),
       ]),
@@ -38,19 +48,28 @@ TYPES = [
       timeline="1–2 sprint", final="Cải tiến đã release, có cách đo impact",
       rows=[
         ("3.1", "Problem statement rút gọn (2–3 dòng) + metric baseline", None, ""),
+        ("AI-1", "Xác nhận định nghĩa 'tốt', metric & ngưỡng không đổi (đổi thì làm lại AI-1)", None, "ai-opt"),
         ("3.4", "Design thay đổi: flow, trạng thái lỗi, tracking", "Design đã review với Eng", ""),
+        ("AI-S", "Cập nhật khâu bị đổi trong thiết kế hệ thống AI", None, "ai-opt"),
         ("4.5", "Đụng tiền / dữ liệu / khuyến mãi: báo Risk ngay khi có design", None, "risk"),
         ("3.6", "PRD rút gọn: AC + metric + non-goals", "AC kiểm được, Eng đồng ý", ""),
+        ("AI-2", "Bổ sung ca vào eval set cho phần thay đổi", None, "ai"),
+        ("AI-3", "Cổng offline: không regression so với bản đang chạy – phải ĐẠT trước A/B / release", None, "ai"),
         ("4.4", "Nếu cần chứng minh impact: thiết kế A/B", None, "opt"),
         ("4.2", "QA & nghiệm thu", None, ""),
+        ("AI-4", "Nếu đụng memory, context lấy từ nguồn ngoài, hoặc tool có quyền ghi: rủi ro AI + kill switch", None, "ai-opt"),
         ("5.3", "Nếu ảnh hưởng nhiều user: rollout theo %", None, "opt"),
       ]),
  dict(tab="New Feature", name="New Feature", layer="Development", when="Không phải Bug hay Small Improvement; hoặc 1 initiative đã được Strategy duyệt. Thường 1–3 tháng.",
       timeline="1–3 tháng", final="Tính năng đã launch theo kế hoạch rollout",
-      rows=[(sid, None, None, "risk" if sid == "4.5" else ("opt" if sid in ("4.3", "4.4", "5.4") else "")) for sid in DEV]),
+      rows=[(sid, AI_TASK.get(sid), None, "ai" if sid.startswith("AI-") else ("risk" if sid == "4.5" else ("opt" if sid in ("4.3", "4.4", "5.4") else ""))) for sid in DEV_AI]),
  dict(tab="Strategy", name="Strategy", layer="Strategy", when="Đầu quý, hoặc khi thay đổi chiến lược / mở segment, mô hình kinh doanh, sản phẩm mới.",
       timeline="2–4 tuần", final="Strategy, OKR, roadmap được duyệt; mỗi initiative được giao cho 1 template New Feature",
-      rows=[(sid, None, None, "") for sid in ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6"]]),
+      rows=[(sid, None, None, "") for sid in ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]]
+           + [("AI-1", "Sơ bộ: output tốt là gì & metric giả định cho cơ hội dùng AI", None, "ai-opt"),
+              ("AI-2", "Có dữ liệu để làm eval set không? Thiếu gì?", None, "ai-opt"),
+              ("AI-S", "Ước chi phí / độ khó hệ thống AI", None, "ai-opt")]
+           + [(sid, None, None, "") for sid in ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6"]]),
 ]
 
 # Câu hỏi chọn: (câu hỏi, kết quả, tab template hoặc None nếu không phải template)

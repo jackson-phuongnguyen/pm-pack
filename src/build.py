@@ -3,7 +3,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 from res import R
-import extras
+import extras, ai
+R.update(ai.AIR)
 
 F = "Arial"
 DARK = PatternFill("solid", fgColor="1F2937")
@@ -66,7 +67,8 @@ def step_sheet(wb, stage, s):
     setw(ws)
     ws.sheet_view.showGridLines = False
     put(ws, 1, 1, 8, f'{s["id"]} · {s["name"]}', Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 26)
-    meta = f'Stage: {stage["name"]}   |   Output: {stage["output"]}   |   PIC: {stage["pic"]}   |   Tần suất: {stage["freq"]}   |   Timebox: {s["timebox"]}'
+    meta = (f'Stage: {stage["name"]}   |   Output: {stage["output"]}   |   PIC: {stage["pic"]}   |   Tần suất: {stage["freq"]}   |   Timebox: {s["timebox"]}'
+            if stage["num"] != "AI" else f'🤖 AI Companion – đọc tab AI-0 Overview trước   |   PIC: {stage["pic"]}   |   Timebox: {s["timebox"]}')
     put(ws, 2, 1, 8, meta, Font(name=F, size=9, color="4B5563"), None, 18, box=False)
     ws.cell(3, 1, "Ô vàng = ô cần điền. Đọc mục B (Guide) trước, điền mục A (Template), viết Kết luận, rồi tự chấm mục C.").font = Font(name=F, size=9, italic=True, color="6B7280")
 
@@ -92,6 +94,13 @@ def step_sheet(wb, stage, s):
         put(ws, r, 3, 8, val, None, None, est(val, 170)); r += 1
     r += 1
 
+    if s.get("lookup"):
+        r = section(ws, r, "BẢNG TRA CỨU THEO LOẠI AI – khái niệm chung ứng với gì trong sản phẩm của bạn")
+        r = header(ws, r, [(1, 2, "Khái niệm"), (3, 3, "RecSys"), (4, 4, "Search"), (5, 8, "LLM Agent")])
+        for row in s["lookup"]:
+            h = max(est(x, 32) for x in row)
+            put(ws, r, 1, 2, row[0], Font(name=F, size=10, bold=True)); put(ws, r, 3, 3, row[1]); put(ws, r, 4, 4, row[2]); put(ws, r, 5, 8, row[3], None, None, h); r += 1
+        r += 1
     r = section(ws, r, "A. TEMPLATE OUTPUT")
     vert, groups = extras.layout(s)
     def _vert(r):
@@ -209,7 +218,7 @@ def step_sheet(wb, stage, s):
         "Tự chấm mục C: mỗi tiêu chí cho 1 điểm + 1 dòng bằng chứng ở cột \"Bằng chứng\". Không được cho 5 nếu thiếu bằng chứng định lượng.",
         f"Nếu có tiêu chí < 3: làm lại bước liên quan, tối đa 2 vòng. Sau 2 vòng vẫn < 3 → dừng, ghi lý do và chuyển {stage['pic']}.",
         f"Human gate: {s['gate']}",
-        f"Hoàn tất: ghi output vào SoT ({s['out']}) và cập nhật dòng tương ứng ở tab 0-Summary.",
+        f"Hoàn tất: ghi output vào SoT ({s['out']}) và cập nhật trạng thái trong checklist (0-Checklist / 0-AI Checklist / 0-Summary).",
     ]
     for i, a in enumerate(agent, 1):
         put(ws, r, 1, 1, i); put(ws, r, 2, 8, a, None, None, est(a, 200))

@@ -12,13 +12,14 @@ cd pm-pack
 claude
 ```
 
-Claude tự đọc `CLAUDE.md` và có sẵn 4 lệnh:
+Claude tự đọc `CLAUDE.md` và có sẵn 5 lệnh:
 
 | Lệnh | Làm gì |
 |---|---|
 | `/pm-start <mô tả việc>` | Phân loại việc vào đúng tầng / template, tạo `work/<ngày>-<tên>/` kèm checklist |
 | `/pm-step <step>` | Làm 1 step: đọc guide → lấy dữ liệu → điền template → kết luận → tự chấm eval → cập nhật checklist |
 | `/pm-review <file>` | Chấm output như reviewer theo rubric 1–5, chỉ ra việc cần sửa để PASS |
+| `/pm-ai-eval` | Chạy cổng offline AI-3 (so baseline, slice, ca khó), ghi Eval Log |
 | `/pm-loop <loop>` | Chạy 1 loop Operation, ghi Operation Log, soạn tin informed |
 
 Lần đầu: điền [`operation/source-config.md`](operation/source-config.md) – dữ liệu nằm ở đâu, kết nối bằng gì, agent có quyền gì.
@@ -42,14 +43,29 @@ Lần đầu: điền [`operation/source-config.md`](operation/source-config.md)
 
 Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt buộc Risk & Compliance Review.
 
+### Có AI / ML? → AI Companion
+
+File đi kèm mọi việc có AI (RecSys, Search, LLM Agent…), owner DS / ML lead, sống lâu hơn feature: [`templates/ai-companion`](templates/ai-companion.md) · hướng dẫn [`playbook/ai/`](playbook/ai/README.md).
+
+| Tab | Câu hỏi |
+|---|---|
+| AI-1 Objective & Metric | Output tốt là gì, đo online / offline bằng gì? |
+| AI-2 Eval Set | Đánh giá trên dữ liệu nào, ai chấm? |
+| AI-S System Design | 5 khâu Understand → Retrieve → Infer → Act → Learn; harness, data, memory, context, ngân sách, fallback |
+| AI-3 Offline Gate | Thắng baseline, không slice nào tệ đi? |
+| AI-4 Risk & Safe Launch | Rủi ro AI, shadow / canary, kill switch |
+| Eval Log | Mỗi lần chạy cổng 1 dòng |
+
+Template chính có các dòng 🤖 là cổng – phải ĐẠT trong AI Companion mới đi tiếp.
+
 ## Cấu trúc repo
 
 ```
 pm-pack/
 ├── CLAUDE.md              # hướng dẫn cho Claude
-├── .claude/skills/        # /pm-start, /pm-step, /pm-review, /pm-loop
-├── playbook/              # 47 step dạng markdown (đọc hướng dẫn ở đây)
-├── templates/             # checklist theo loại việc: .md (Claude) + .xlsx (sheet)
+├── .claude/skills/        # /pm-start, /pm-step, /pm-review, /pm-ai-eval, /pm-loop
+├── playbook/              # 47 step + playbook/ai/ (AI Companion) dạng markdown
+├── templates/             # checklist theo loại việc + ai-companion: .md (Claude) + .xlsx (sheet)
 ├── operation/             # 5 loop: README, prompts/, source-config.md, operating-cadence.xlsx, operation-log.xlsx
 ├── library/               # 7 worksheet theo stage (.xlsx) – tra cứu / đào tạo
 ├── work/                  # việc đang làm: mỗi việc 1 thư mục
@@ -70,6 +86,7 @@ Tải file `.xlsx` trong `templates/` (mỗi việc copy 1 file), làm theo shee
 | `src/stage1.py` … `stage7.py` | 47 step |
 | `src/res.py` | Tài liệu học |
 | `src/checklist.py` | Template theo loại việc & câu hỏi chọn |
+| `src/ai.py` | AI Companion: 5 tab, khung 5 khâu, ma trận áp dụng, glossary AI |
 | `src/loops.py` | 5 loop: input, prompt, output template, informed |
 | `src/sot.py` | Danh sách source (dùng để tạo `source-config.md` lần đầu) |
 

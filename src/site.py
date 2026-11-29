@@ -27,7 +27,7 @@ def dl(t):
 layers_html = f"""<section id="start"><h2>3 tầng</h2>
 <div class="grid3">
 <div class="layer"><div class="lh">1 · STRATEGY</div><p>Đánh giá thực trạng, chọn bet, OKR, roadmap. Stage 1–2. Chạy đầu quý hoặc khi đổi chiến lược. Initiative được duyệt → chạy bằng template New Feature.</p>{dl("Strategy")}</div>
-<div class="layer"><div class="lh">2 · DEVELOPMENT</div><p>Từ vấn đề tới launch. Stage 3–5 (Problem & Solution, Testing, GTM). Mỗi việc copy 1 template theo loại.</p>{dl("Bug")} {dl("Small Improvement")} {dl("New Feature")}</div>
+<div class="layer"><div class="lh">2 · DEVELOPMENT</div><p>Từ vấn đề tới launch. Stage 3–5 (Problem & Solution, Testing, GTM). Mỗi việc copy 1 template theo loại. Có AI / ML → kèm <a href='#ai'>AI Companion</a>.</p>{dl("Bug")} {dl("Small Improvement")} {dl("New Feature")}</div>
 <div class="layer"><div class="lh">3 · OPERATION</div><p>5 vòng lặp chạy nền để người & agent luôn informed: Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review. Stage 6–7 + Source Config (nguồn dữ liệu & quyền kết nối). Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='{RAW}operation/operating-cadence.xlsx'>⬇ Cadence</a></div>
 </div>
 <h3>Chọn đúng chỗ</h3><p class="muted">Trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
@@ -43,8 +43,24 @@ cadence_html = f"""<section id="cadence"><div class="sh"><div class="cn big">⟳
 <a class="btn" href="{RAW}operation/operating-cadence.xlsx">⬇ Operating Cadence (spec + prompt)</a> <a class="btn" href="{RAW}operation/operation-log.xlsx">⬇ Operation Log (output)</a></div></div>
 <div class="tw"><table><thead><tr><th>Loop</th><th>Trigger</th><th>Input</th><th>Output</th><th>Informed people</th><th>Informed channel</th><th>Human gate</th><th></th></tr></thead><tbody>{loop_rows}</tbody></table></div>
 <p class="muted">Operating Cadence: Loops · Informed matrix · Source Config · L1–L5 (input, prompt, output template, informed). Operation Log: mỗi loop 1 tab, mỗi lần chạy 1 dòng có ngày cập nhật.</p><h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
+import ai as AI
+shutil.copy("out/templates/ai-companion.xlsx", "../templates/ai-companion.xlsx")
+pipe_rows = "".join(f"<tr><td><b>{E(k)}</b></td><td>{E(q)}</td><td>{E(a)}</td><td>{E(b)}</td><td>{E(c)}</td></tr>" for k, q, a, b, c in AI.PIPELINE)
+cross_rows = "".join(f"<li><b>{E(k)}:</b> {E(d)}</li>" for k, d in AI.CROSS)
+WT = ["New Feature", "Small Improvement", "Bug", "Strategy", "Incident"]
+apply_rows = "".join("<tr><td><b>" + E(x["id"] + " " + x["name"]) + "</b></td>" + "".join(f"<td>{E(AI.APPLY[x['id']][w])}</td>" for w in WT) + "</tr>" for x in AI.STAGE["steps"])
+ai_html = f"""<section id="ai"><div class="sh"><div class="cn big">🤖</div><div><h2>AI Companion</h2>
+<p>Đi kèm mọi việc có AI / ML (RecSys, Search, LLM Agent…). Owner: DS / ML lead. File riêng, sống lâu hơn feature: giữ eval set và Eval Log. Template chính có các dòng 🤖 là <b>cổng</b> – phải ĐẠT trong AI Companion mới đi tiếp.</p>
+<a class="btn" href="{RAW}templates/ai-companion.xlsx">⬇ AI Companion (.xlsx)</a> <a class="btn ghost" href="{BLOB}templates/ai-companion.md">Checklist .md</a> <a class="btn ghost" href="{BLOB}playbook/ai/README.md">Đọc tổng quan</a></div></div>
+<h3>4 câu hỏi của mọi sản phẩm AI</h3><ol><li><b>Output tốt là gì?</b> → AI-1</li><li><b>Đo được trước khi ra mắt không?</b> → AI-2, AI-3</li><li><b>Ngoài đời có tốt thật không?</b> → AI-4 + A/B</li><li><b>Giữ được chất lượng không?</b> → Daily Pulse, Weekly Review</li></ol>
+<h3>Khung 5 khâu</h3><p class="muted">RecSys & Search: pipeline cố định 1 lượt · Agent: vòng lặp, model tự quyết bước tiếp theo.</p>
+<div class="tw"><table><thead><tr><th>Khâu</th><th>Câu hỏi</th><th>RecSys</th><th>Search</th><th>LLM Agent</th></tr></thead><tbody>{pipe_rows}</tbody></table></div>
+<p><b>Phần xuyên suốt</b></p><ul>{cross_rows}</ul>
+<h3>Áp dụng theo loại việc</h3><div class="tw"><table><thead><tr><th>Tab</th>{''.join('<th>' + E(w) + '</th>' for w in WT)}</tr></thead><tbody>{apply_rows}</tbody></table></div>
+<p class="warn">Lỗi AI: tụt so với lần đã ĐẠT cổng → Bug · chưa bao giờ đạt → Small Improvement / New Feature · có hại / lộ dữ liệu / tụt diện rộng ngay lúc này → Incident.</p>
+"""
 claude_html = f"""<section id="claude"><div class="sh"><div class="cn big">⌘</div><div><h2>Dùng với Claude</h2>
-<p>Clone repo, mở bằng Claude Code: Claude tự đọc <code>CLAUDE.md</code>, playbook markdown và có sẵn 4 lệnh.</p></div></div>
+<p>Clone repo, mở bằng Claude Code: Claude tự đọc <code>CLAUDE.md</code>, playbook markdown và có sẵn 5 lệnh.</p></div></div>
 <pre><code>git clone {REPO}.git
 cd pm-pack
 claude</code></pre>
@@ -52,6 +68,7 @@ claude</code></pre>
 <tr><td><code>/pm-start</code> &lt;mô tả việc&gt;</td><td>Phân loại việc vào đúng tầng / template, tạo thư mục <code>work/&lt;ngày&gt;-&lt;tên&gt;/</code> kèm checklist.</td></tr>
 <tr><td><code>/pm-step</code> &lt;step&gt;</td><td>Làm 1 step: đọc guide, lấy dữ liệu, điền template, viết kết luận, tự chấm eval có bằng chứng, cập nhật checklist.</td></tr>
 <tr><td><code>/pm-review</code> &lt;file output&gt;</td><td>Chấm như reviewer theo rubric 1–5, chỉ ra chỗ cần sửa để PASS.</td></tr>
+<tr><td><code>/pm-ai-eval</code></td><td>Chạy cổng offline AI-3 trên eval set, so baseline & slice, ghi Eval Log.</td></tr>
 <tr><td><code>/pm-loop</code> &lt;tên loop&gt;</td><td>Chạy 1 loop Operation (Daily Pulse, Weekly Review…) theo prompt, ghi vào Operation Log.</td></tr>
 </tbody></table></div>
 <p class="muted">Trước khi chạy loop: điền <a href="{BLOB}operation/source-config.md">operation/source-config.md</a> (tool, link, cách kết nối, quyền agent). Không dùng Claude? Tải template .xlsx ở trên và làm trên Google Sheets / Excel / Lark.</p></section>"""
@@ -93,7 +110,7 @@ def step_html(st, s):
 <details class="step" id="{slug(s)}">
 <summary><span class="sid">{E(s['id'])}</span><span class="sname">{E(s['name'])}</span><span class="sq">{E(s['q'])}</span></summary>
 <div class="body">
-<p class="muted"><a href="{BLOB}{gen_md.STEP_PATH[s['id']]}">Mở bản markdown</a> · <a href="{RAW}library/{fslug(st)}">worksheet stage</a></p>
+<p class="muted"><a href="{BLOB}{gen_md.STEP_PATH[s['id']]}">Mở bản markdown</a> · <a href="{RAW + ('templates/ai-companion.xlsx' if st['num'] == 'AI' else 'library/' + fslug(st))}">{'AI Companion (.xlsx)' if st['num'] == 'AI' else 'worksheet stage'}</a></p>
 <div class="concl"><b>Kết luận cần chốt (format):</b> {E(s['concl'])}{('<br><span class="muted"><b>Ví dụ:</b> ' + E(extras.CONCL_EX[s['id']]) + '</span>') if s['id'] in extras.CONCL_EX else ''}</div>
 <dl class="meta">
 <dt>Why</dt><dd>{E(s['why'])}</dd>
@@ -115,6 +132,7 @@ def step_html(st, s):
 
 
 gloss_html = "<section id='glossary'><h2>Glossary</h2><p class='muted'>Rê chuột lên thuật ngữ trong từng step để xem nghĩa.</p><div class='tw'><table><thead><tr><th>Thuật ngữ</th><th>Nghĩa</th></tr></thead><tbody>" + "".join(f"<tr><td><b>{E(t)}</b></td><td>{E(d)}</td></tr>" for t, d in sorted(extras.GLOSSARY, key=lambda x: x[0].lower())) + "</tbody></table></div></section>"
+ai_html += "<h3>5 tab</h3>" + "".join(step_html(AI.STAGE, x) for x in AI.STAGE["steps"]) + "</section>"
 nav = "".join(f'<a href="#stage{st["num"]}">{st["num"]}. {E(st["name"])}</a>' for st in stages)
 cards = ""
 for st in stages:
@@ -169,10 +187,11 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <header><div class="in"><h1>PM Pack</h1><p style="font-size:18px;color:#fff;margin-top:-4px">Product Development Playbook</p>
 <p>3 tầng: Strategy · Development · Operation. 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#start">3 tầng</a><a href="#claude">Dùng với Claude</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#glossary">Glossary</a><a href="#library">Thư viện</a>{nav}</div></nav>
+<nav><div class="in"><a href="#start">3 tầng</a><a href="#claude">Dùng với Claude</a><a href="#ai">AI Companion</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#glossary">Glossary</a><a href="#library">Thư viện</a>{nav}</div></nav>
 <main>
 {layers_html}
 {claude_html}
+{ai_html}
 <h3 id="how">Cách dùng</h3>
 <div class="how">
 <div class="box"><b>Junior PO</b><ol>

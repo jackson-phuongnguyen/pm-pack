@@ -1,11 +1,12 @@
 """Sinh bản markdown (agent-readable) cho playbook, templates, operation. Chạy trong src/, ghi ra thư mục gốc repo."""
 import importlib, os, re, shutil
 from res import R
-import checklist, loops, cadence, sot, extras
+import checklist, loops, cadence, sot, extras, ai
+R.update(ai.AIR)
 
 ROOT = ".."
 stages = [importlib.import_module(f"stage{i}").STAGE for i in range(1, 8)]
-LAYER = {1: "strategy", 2: "strategy", 3: "development", 4: "development", 5: "development", 6: "operation", 7: "operation"}
+LAYER = {1: "strategy", 2: "strategy", 3: "development", 4: "development", 5: "development", 6: "operation", 7: "operation", "AI": "AI Companion"}
 
 
 def slug(x):
@@ -27,6 +28,8 @@ STEP_PATH = {}
 for st in stages:
     for s in st["steps"]:
         STEP_PATH[s["id"]] = f"playbook/{stage_dir(st)}/{step_file(s)}"
+for s in ai.STAGE["steps"]:
+    STEP_PATH[s["id"]] = f"playbook/ai/{s['id'].lower()}-{slug(s['name'])}.md"
 
 
 def esc(t):
@@ -76,7 +79,7 @@ def skeleton(s):
 
 def step_md(st, s):
     o = [f"# {s['id']} · {s['name']}", "",
-         f"> **Tầng:** {LAYER[st['num']].title()} · **Stage:** {st['num']}. {st['name']} · **Output:** {st['output']} · **PIC:** {st['pic']} · **Timebox:** {s['timebox']}"
+         (f"> **Tầng:** {LAYER[st['num']].title()} · **Stage:** {st['num']}. {st['name']} · **Output:** {st['output']} · **PIC:** {st['pic']} · **Timebox:** {s['timebox']}" if st['num'] != 'AI' else f"> 🤖 **AI Companion** – đọc [tổng quan](README.md) trước · **PIC:** {st['pic']} · **Timebox:** {s['timebox']}")
          + (f" · **Làm cùng:** {extras.COLLAB[s['id']]}" if s['id'] in extras.COLLAB else ""), "",
          "## 🎯 Câu hỏi cần chốt", "", f"**{s['q']}**", "",
          "## ✅ Kết luận", "", f"_Format:_ {s['concl']}", ""]
@@ -86,6 +89,9 @@ def step_md(st, s):
           f"- **Why:** {s['why']}", f"- **Khi nào dùng:** {s['when']}",
           f"- **Input (đọc từ SoT):** {s['inp']} – vị trí thật: [`operation/source-config.md`](../../operation/source-config.md)",
           f"- **Output (ghi vào SoT):** {s['out']}", ""]
+    if s.get("lookup"):
+        o += ["## Bảng tra cứu theo loại AI", "", "| Khái niệm | RecSys | Search | LLM Agent |", "|---|---|---|---|"]
+        o += [f"| **{esc(a)}** | {esc(b)} | {esc(c)} | {esc(d)} |" for a, b, c, d in s["lookup"]] + [""]
     terms = extras.terms_in(s)
     if terms:
         o += ["<details><summary><b>Thuật ngữ trong step này</b></summary>", ""] + [f"- **{t}:** {d}" for t, d in terms] + ["", "</details>", ""]
@@ -131,11 +137,43 @@ for layer, nums in [("Strategy", [1, 2]), ("Development", [3, 4, 5]), ("Operatio
             write(STEP_PATH[s["id"]], step_md(st, s))
             idx.append(f"- [{s['id']} {s['name']}]({stage_dir(st)}/{step_file(s)}) – {s['q']}")
         idx.append("")
+idx += ["## AI Companion", "", "Đi kèm mọi việc có AI / ML – [đọc tổng quan](ai/README.md)", ""]
+idx += [f"- [{s['id']} {s['name']}](ai/{STEP_PATH[s['id']].split('/')[-1]}) – {s['q']}" for s in ai.STAGE["steps"]] + [""]
 idx += ["---", "", "Thuật ngữ: [GLOSSARY.md](GLOSSARY.md) · Việc mẫu đã điền đầy đủ: [`work/_example/`](../work/_example/README.md)"]
 write("playbook/README.md", "\n".join(idx))
 gl = ["# Glossary", "", "Thuật ngữ dùng trong playbook. Mỗi file step cũng có mục *Thuật ngữ trong step này*.", "", "| Thuật ngữ | Nghĩa |", "|---|---|"]
 gl += [f"| **{t}** | {esc(d)} |" for t, d in sorted(extras.GLOSSARY, key=lambda x: x[0].lower())]
 write("playbook/GLOSSARY.md", "\n".join(gl))
+
+# 1b) AI Companion – playbook/ai/
+def _ai_overview():
+    o = ["# AI Companion – đọc trước khi bắt đầu", "",
+         "Đi kèm **mọi việc có AI / ML** (RecSys, Search, LLM Agent, …). Owner: DS / ML lead. File sống lâu hơn feature: giữ eval set và Eval Log; nhiều feature dùng chung 1 model thì dùng chung 1 AI Companion.", "",
+         "## 4 câu hỏi của mọi sản phẩm AI (làm theo thứ tự)", "",
+         "1. **Output tốt là gì?** – định nghĩa chất lượng & metric → [AI-1](" + STEP_PATH["AI-1"].split("/")[-1] + ")",
+         "2. **Đo được trước khi ra mắt không?** – eval set & baseline → [AI-2](" + STEP_PATH["AI-2"].split("/")[-1] + "), [AI-3](" + STEP_PATH["AI-3"].split("/")[-1] + ")",
+         "3. **Ngoài đời có tốt thật không?** – ra mắt an toàn & A/B → [AI-4](" + STEP_PATH["AI-4"].split("/")[-1] + ") + Experiment Design ở template chính",
+         "4. **Giữ được chất lượng không?** – monitoring & cập nhật eval set → Operation: Daily Pulse, Weekly Review", "",
+         "Thiết kế hệ thống (harness, data, memory, context, ngân sách, fallback): [AI-S](" + STEP_PATH["AI-S"].split("/")[-1] + ")", "",
+         "## Khung 5 khâu", "", "Mọi hệ thống AI đều đi qua 5 khâu. RecSys & Search chạy **pipeline cố định 1 lượt**; Agent **lặp nhiều vòng** và để model tự quyết bước tiếp theo.", "",
+         "| Khâu | Câu hỏi | RecSys | Search | LLM Agent |", "|---|---|---|---|---|"]
+    o += [f"| **{k}** | {q} | {a} | {b} | {c} |" for k, q, a, b, c in ai.PIPELINE]
+    o += ["", "**Phần xuyên suốt**", ""] + [f"- **{k}:** {d}" for k, d in ai.CROSS]
+    o += ["", "## Áp dụng theo loại việc", "", "| Tab | New Feature | Small Improvement | Bug | Strategy | Incident |", "|---|---|---|---|---|---|"]
+    for s in ai.STAGE["steps"]:
+        a = ai.APPLY[s["id"]]
+        o.append(f"| [{s['id']} {s['name']}]({STEP_PATH[s['id']].split('/')[-1]}) | " + " | ".join(esc(a[w]) for w in ["New Feature", "Small Improvement", "Bug", "Strategy", "Incident"]) + " |")
+    o += ["", "**Phân loại lỗi AI:** chất lượng tụt so với lần đã ĐẠT cổng → **Bug** · chưa bao giờ đạt kỳ vọng → **Small Improvement / New Feature** · có hại, lộ dữ liệu, tụt diện rộng ngay lúc này → **Incident**.", "",
+          "## RACI", "", "| Vai trò | Phụ trách | RACI |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in ai.RACI]
+    o += ["", "## Vòng lặp eval set", "", "Weekly Review lấy mẫu output / trace → tìm ca lỗi → thêm vào eval set (AI-2) → mở Bug AI hoặc Small Improvement → qua cổng AI-3 → release → Daily Pulse theo dõi. Mỗi vòng eval set lớn thêm – tài sản quan trọng nhất của sản phẩm AI.", "",
+          "## Thư viện tài liệu", ""] + [f"- [{n}]({u}) · _{t}_ – {l}" for n, t, u, l in ai.AIR.values()]
+    o += ["", "Checklist & Eval Log để điền: [`templates/ai-companion.md`](../../templates/ai-companion.md) · bản sheet: `templates/ai-companion.xlsx`"]
+    return "\n".join(o)
+
+
+write("playbook/ai/README.md", _ai_overview())
+for s in ai.STAGE["steps"]:
+    write(STEP_PATH[s["id"]], step_md(ai.STAGE, s))
 
 # 2) templates md (checklist)
 TPL_PATH = {}
@@ -145,17 +183,31 @@ for t in checklist.TYPES:
     o = [f"# {t['layer']} · {t['name']} – Checklist", "",
          f"- **Dùng khi:** {t['when']}", f"- **Timeline:** {t['timeline']}", f"- **Xong khi:** {t['final']}", "",
          "| Thông tin | |", "|---|---|", "| Tên việc | |", "| PO | |", "| Ngày bắt đầu | |",
-         "| Đụng tiền / dữ liệu cá nhân / khuyến mãi? | Có / Không |", "",
+         "| Đụng tiền / dữ liệu cá nhân / khuyến mãi? | Có / Không |", "| Có dùng AI / ML không? (RecSys, Search, LLM Agent…) | Có / Không |", "| AI Companion (nếu có AI) | `ai/README.md` trong thư mục việc |", "",
          "Trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[-]` bỏ qua (ghi lý do). Mới làm lần đầu? Xem việc mẫu đã điền đầy đủ: [`work/_example/`](../work/_example/README.md).", "",
          "## Checklist", ""]
     o += ["| # | Trạng thái | Step | Việc cần làm | Làm cùng | Timebox | Hướng dẫn | Eval |", "|---|---|---|---|---|---|---|---|"]
     for n, (sid, task, done, kind) in enumerate(t["rows"], 1):
         s = checklist.STEP[sid]
-        tag = " ⚠️ bắt buộc nếu đụng tiền / dữ liệu / khuyến mãi" if kind == "risk" else (" _(tuỳ chọn)_" if kind == "opt" else "")
-        o.append(f"| {n} | [ ] | **{s['name']}**{tag} | {esc(task or s['q'])} | {extras.COLLAB.get(sid, '–')} | {esc(s['timebox'])} | [{s['id']}](../{STEP_PATH[sid]}) |  |")
+        tag = {"risk": " ⚠️ bắt buộc nếu đụng tiền / dữ liệu / khuyến mãi", "opt": " _(tuỳ chọn)_",
+               "ai": " 🤖 bắt buộc nếu dùng AI → `ai-companion`", "ai-opt": " 🤖 nếu dùng AI _(tuỳ chọn)_ → `ai-companion`"}.get(kind, "")
+        o.append(f"| {n} | [ ] | **{(s['id'] + ' · ') if sid.startswith('AI-') else ''}{s['name']}**{tag} | {esc(task or s['q'])} | {extras.COLLAB.get(sid, '–')} | {esc(s['timebox'])} | [{s['id']}](../{STEP_PATH[sid]}) |  |")
     o += ["", "Output mỗi step: `<id>-<tên>.md` trong thư mục việc – dùng **Khung output** ở cuối mục A của file hướng dẫn. Tiêu chí \"xong\" nằm ở mục C (Eval) của từng step.", ""]
+    o += ["Dòng 🤖 là **cổng AI**: làm trong AI Companion (`templates/ai-companion.md`, output lưu ở `ai/` của thư mục việc). Không dùng AI → đánh `[-]` các dòng 🤖.", ""]
     o += ["---", "", "Không có bước Monitor / Engage: theo dõi, readout, post-launch review và báo stakeholder chạy tự động ở tầng Operation (`operation/`)."]
     write(TPL_PATH[t["tab"]], "\n".join(o))
+
+aic = ["# AI Companion – Checklist", "", "> Copy vào thư mục việc thành `ai/README.md`. Owner: DS / ML lead. Đọc [`playbook/ai/README.md`](../playbook/ai/README.md) trước.", "",
+       "| Thông tin | |", "|---|---|", "| Feature / thư mục việc | |", "| Loại AI | RecSys / Search / LLM Agent / Khác |", "| Loại việc hiện tại | New Feature / Small Improvement / Bug / Strategy / Incident |",
+       "| Model / component | |", "| DS / ML owner | |", "| PO | |", "",
+       "## Các cổng", "", "Mức áp dụng xem cột theo loại việc hiện tại. Output lưu cùng thư mục `ai/`: `<id>-<tên>.md`.", "",
+       "| # | Trạng thái | Tab | Câu hỏi cần chốt | New Feature | Small Improvement | Bug | Strategy | Incident | Hướng dẫn | Eval |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+for i, s in enumerate(ai.STAGE["steps"], 1):
+    a = ai.APPLY[s["id"]]
+    aic.append(f"| {i} | [ ] | **{s['id']} {s['name']}** | {esc(s['q'])} | " + " | ".join(esc(a[w]) for w in ["New Feature", "Small Improvement", "Bug", "Strategy", "Incident"]) + f" | [{s['id']}](../{STEP_PATH[s['id']]}) |  |")
+aic += ["", "## Eval Log", "", "Mỗi lần chạy cổng AI-3 (hoặc `/pm-ai-eval`) thêm 1 dòng. Chỉ so các dòng cùng *Eval set version*.", "",
+        "| " + " | ".join(ai.EVAL_LOG_COLS) + " |", "|" + "---|" * len(ai.EVAL_LOG_COLS), "| _" + "_ | _".join(ai.EVAL_LOG_EX) + "_ |"]
+write("templates/ai-companion.md", "\n".join(aic))
 
 # 3) operation md
 shutil.rmtree(os.path.join(ROOT, "operation", "prompts"), ignore_errors=True)

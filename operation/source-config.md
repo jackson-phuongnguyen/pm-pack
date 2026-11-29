@@ -12,6 +12,7 @@ Mỗi loại thông tin chỉ có 1 nơi lưu. **Claude đọc file này để b
 | RAW | **Feedback** | Feedback thô từ CS ticket, in-app, store review, social |  |  |  |  |  | PO + CS | Weekly Review | – |
 | RAW | **Ideas** | Ý tưởng / cơ hội chưa đánh giá, từ mọi nguồn |  |  |  |  |  | PO | – | – |
 | RAW | **Dashboards** | Link dashboard gốc: NSM, funnel, retention, error rate |  |  |  |  |  | Data + PO | Incident, Daily Pulse, Release Follow-up | – |
+| RAW | **Traces** | Log / trace từng request của hệ thống AI (retrieval, ranking, các bước agent, tool call) |  |  |  |  |  | ML / AI Eng | Weekly Review | – |
 | RAW | **Market & Competitors** | Benchmark đối thủ, giải pháp thay thế, tin thị trường |  |  |  |  |  | PO | Business Review | – |
 | TRACKER | **Strategy** | Vision, chẩn đoán, strategic bets, non-goals, North Star |  |  |  |  |  | Head of Product | – | Business Review |
 | TRACKER | **OKR** | Objective, KR, baseline, target, confidence hàng tuần |  |  |  |  |  | Head of Product | Daily Pulse, Weekly Review, Release Follow-up, Business Review | Weekly Review |
@@ -23,6 +24,7 @@ Mỗi loại thông tin chỉ có 1 nơi lưu. **Claude đọc file này để b
 | TRACKER | **Decision Log** | Quyết định: nội dung, người quyết, lý do, phương án bị loại |  |  |  |  |  | PO | Business Review | Release Follow-up |
 | TRACKER | **GTM Updates** | Positioning, launch plan, campaign, enablement |  |  |  |  |  | PO + Marketing | – | Release Follow-up |
 | TRACKER | **Experiments** | Danh sách A/B test: thiết kế, trạng thái, kết quả, bài học |  |  |  |  |  | PO + Data | Daily Pulse, Release Follow-up | Release Follow-up |
+| TRACKER | **AI Companion** | Eval set, Eval Log, phiên bản model / prompt / tool của các feature có AI |  |  |  |  |  | DS / ML lead | Daily Pulse, Weekly Review | Weekly Review |
 | TRACKER | **Releases** | Changelog: cái gì ra mắt khi nào, % rollout, log quyết định |  |  |  |  |  | PO + Eng | Incident, Release Follow-up | – |
 | ENGAGEMENT | **Customer Interviews** | Ghi chép / snapshot từng buổi phỏng vấn user & prospect |  |  |  |  |  | PO | Weekly Review | – |
 | ENGAGEMENT | **Insights** | Insight đã tổng hợp, có bằng chứng & trích dẫn |  |  |  |  |  | PO | – | Weekly Review |

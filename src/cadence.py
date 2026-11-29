@@ -7,7 +7,7 @@ import re
 import sot
 
 from loops import LOOPS, prompt, LOG_FILE, COMMON_HEAD, COMMON_TAIL
-WRITES = {"Incident": "Bug, RAID", "Daily Pulse": "Product Health", "Weekly Review": "Insights, Backlog, OKR, RAID",
+WRITES = {"Incident": "Bug, RAID", "Daily Pulse": "Product Health", "Weekly Review": "Insights, Backlog, OKR, RAID, AI Companion",
           "Release Follow-up": "GTM Updates, Experiments, Product Health, Decision Log", "Business Review": "Roadmap, Strategy, Meeting Minutes"}
 
 # (stakeholder, nhận gì, từ loop nào, tần suất, kênh)

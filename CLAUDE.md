@@ -21,9 +21,11 @@ Repo này là playbook phát triển sản phẩm cho Product Owner (PO), chia 3
 
 Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt buộc step 4.5 Risk & Compliance Review.
 
+**Có AI / ML (RecSys, Search, LLM Agent…)** → kèm **AI Companion** (`templates/ai-companion.md`, hướng dẫn `playbook/ai/`): 5 tab AI-1 Objective & Metric · AI-2 Eval Set · AI-S System Design · AI-3 Offline Gate · AI-4 Risk & Safe Launch + Eval Log. Các dòng 🤖 trong template chính là **cổng** – phải ĐẠT trong AI Companion mới đi tiếp. Mức áp dụng theo loại việc: xem `playbook/ai/README.md`. Lỗi AI: tụt so với lần đã ĐẠT cổng → Bug; chưa bao giờ đạt → Small Improvement / New Feature; có hại / lộ dữ liệu / tụt diện rộng ngay lúc này → Incident.
+
 ## Cấu trúc repo
 
-- `playbook/` – 47 step dạng markdown (nguồn chính để đọc hướng dẫn). Mỗi file: Câu hỏi cần chốt, Kết luận, Template, Guide, Eval, Resources, Agent mode.
+- `playbook/` – 47 step + 5 tab AI (`playbook/ai/`) dạng markdown (nguồn chính để đọc hướng dẫn). Mỗi file: Câu hỏi cần chốt, Kết luận, Template, Guide, Eval, Resources, Agent mode.
 - `templates/` – checklist theo loại việc (`.md` cho Claude, `.xlsx` cho người làm trên sheet).
 - `operation/` – `README.md` (5 loop, informed matrix), `prompts/` (prompt từng loop), `source-config.md` (dữ liệu nằm ở đâu, quyền agent), `operation-log.xlsx` (output các loop).
 - `library/` – 7 worksheet theo stage (.xlsx), để tra cứu / đào tạo.
@@ -37,6 +39,7 @@ work/2026-12-01-lo-trinh-hoc/
 ├── README.md                     # copy từ templates/<loại>.md, điền thông tin & trạng thái
 ├── 3.1-problem-definition.md     # output từng step
 ├── 3.2-user-research.md
+├── ai/                           # chỉ khi có AI: README.md (AI checklist + Eval Log) + ai-1…ai-4 output
 └── ...
 ```
 
@@ -55,4 +58,5 @@ Output mỗi step dùng **Khung output** ở cuối mục A của file playbook 
 - `/pm-start <mô tả việc>` – phân loại & tạo thư mục việc.
 - `/pm-step <step id hoặc tên> [thư mục việc]` – làm 1 step.
 - `/pm-review <file output>` – chấm như reviewer.
+- `/pm-ai-eval` – chạy cổng offline AI-3, ghi Eval Log.
 - `/pm-loop <tên loop>` – chạy 1 loop vận hành.

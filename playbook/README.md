@@ -83,6 +83,16 @@ _Cách làm việc và giao tiếp – chia theo từng stakeholder và use case
 - [7.9 Prospect (user tiềm năng)](7-engage/7.9-prospect-user-tiem-nang.md) – Tiếp cận và học từ user tiềm năng (chưa dùng sản phẩm) thế nào?
 - [7.10 Customer (user hiện tại)](7-engage/7.10-customer-user-hien-tai.md) – Giữ liên lạc thường xuyên với user hiện tại thế nào để luôn có insight mới?
 
+## AI Companion
+
+Đi kèm mọi việc có AI / ML – [đọc tổng quan](ai/README.md)
+
+- [AI-1 AI Objective & Quality Metric](ai/ai-1-ai-objective-quality-metric.md) – Output tốt là gì, đo online bằng gì, đo offline bằng gì, và cái gì không được xấu đi?
+- [AI-2 Eval Set & Judging](ai/ai-2-eval-set-judging.md) – Lấy dữ liệu đánh giá ở đâu, ai/cái gì chấm, bao nhiêu là đủ, và cập nhật thế nào?
+- [AI-S AI System Design](ai/ai-s-ai-system-design.md) – Hệ thống AI gồm những khâu nào, mỗi khâu làm gì, đo gì, tốn bao nhiêu và lỗi thì xử lý ra sao?
+- [AI-3 Baseline & Offline Eval Gate](ai/ai-3-baseline-offline-eval-gate.md) – Trên eval set, phiên bản mới có thắng baseline và không làm slice nào tệ đi không?
+- [AI-4 AI Risk & Safe Launch](ai/ai-4-ai-risk-safe-launch.md) – AI có thể gây hại, sai lệch hay lộ dữ liệu ở đâu, và ra mắt thế nào để tắt được ngay khi có vấn đề?
+
 ---
 
 Thuật ngữ: [GLOSSARY.md](GLOSSARY.md) · Việc mẫu đã điền đầy đủ: [`work/_example/`](../work/_example/README.md)
