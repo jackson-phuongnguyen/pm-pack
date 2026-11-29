@@ -30,13 +30,18 @@ layers_html = f"""<section id="start"><h2>3 tầng</h2>
     f"<tr><td>{i}</td><td>{E(q)}</td><td><span class='tag'>{E(layer)}</span></td><td><b>{E(res)}</b>{(' · ' + E(TPL[tab]['timeline']) + ' · ' + str(len(TPL[tab]['rows'])) + ' việc') if tab else ''}</td><td>{dl(tab) if tab else (chr(60) + 'a class=\'btn sm\' href=\'#cadence\'>Cadence' + chr(60) + '/a>')}</td></tr>"
     for i, (q, res, layer, tab) in enumerate(checklist.Q, 1)) + """</tbody></table></div>
 <p class="warn">⚠️ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc thêm Risk &amp; Compliance Review.</p></section>"""
-loop_rows = "".join(f"<tr><td><b>{E(L[0])}</b></td><td>{E(L[1])}</td><td>{E(L[2])}</td><td>{E(L[3])}</td><td>{E(L[4])}</td><td>{E(L[6])}</td><td>{E(L[7])}</td></tr>" for L in cadence.LOOPS)
+import loops as LP
+os.makedirs("site/prompts", exist_ok=True)
+shutil.copy("out/operation-log.xlsx", "site/files/operation/operation-log.xlsx")
+for k, L in enumerate(LP.LOOPS, 1):
+    open(f"site/prompts/{k}-{L['key'].lower().replace(' ', '-')}.md", "w").write(f"# Loop {k} · {L['key']}\n\n```text\n{LP.prompt(L)}\n```\n")
+loop_rows = "".join(f"<tr><td><b>{E(L['key'])}</b><br><span class='muted'>{E(L['cadence'])}</span></td><td>{E(L['trigger'])}</td><td>{E(', '.join(L['input']))}</td><td>tab <b>{E(L['tab'])}</b> + {E(cadence.WRITES[L['key']])}</td><td>{E(L['people'])}</td><td>{E(L['channel'])}</td><td>{E(L['gate'])}</td><td><a href='prompts/{k}-{L['key'].lower().replace(' ', '-')}.md'>Prompt</a></td></tr>" for k, L in enumerate(LP.LOOPS, 1))
 inf_rows = "".join(f"<tr><td><b>{E(a)}</b></td><td>{E(b)}</td><td>{E(c)}</td><td>{E(d)}</td></tr>" for a, b, c, d, _ in cadence.INFORMED)
 cadence_html = f"""<section id="cadence"><div class="sh"><div class="cn big">⟳</div><div><h2>Operating Cadence</h2>
 <p>Không phải quy trình phát triển: đây là hệ thống chạy nền. System / agent gom & soạn; người chỉ can thiệp ở human gate hoặc khi escalate.</p>
-<a class="btn" href="files/operation/operating-cadence.xlsx" download>⬇ Tải Operating Cadence (.xlsx)</a></div></div>
-<div class="tw"><table><thead><tr><th>Loop</th><th>Tần suất</th><th>Trigger</th><th>Đọc từ SoT</th><th>System / agent làm</th><th>Informed</th><th>Human gate</th></tr></thead><tbody>{loop_rows}</tbody></table></div>
-<p class="muted">File gồm 3 sheet: Loops · Informed matrix · Source Config.</p><h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
+<a class="btn" href="files/operation/operating-cadence.xlsx" download>⬇ Operating Cadence (spec + prompt)</a> <a class="btn" href="files/operation/operation-log.xlsx" download>⬇ Operation Log (output)</a></div></div>
+<div class="tw"><table><thead><tr><th>Loop</th><th>Trigger</th><th>Input</th><th>Output</th><th>Informed people</th><th>Informed channel</th><th>Human gate</th><th></th></tr></thead><tbody>{loop_rows}</tbody></table></div>
+<p class="muted">Operating Cadence: Loops · Informed matrix · Source Config · L1–L5 (input, prompt, output template, informed). Operation Log: mỗi loop 1 tab, mỗi lần chạy 1 dòng có ngày cập nhật.</p><h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
 sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</span></td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(cadence.loops_using(n,3))}</td><td>{E(cadence.loops_using(n,5))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
 sot_html = f"""<section id="sot"><h3>Source Config</h3>
 <p>Mỗi loại thông tin chỉ có 1 nơi lưu. Khi setup, điền trong sheet <b>Source Config</b> của file Operating Cadence: tool, link, cách kết nối (API / Connector / Export / Thủ công), quyền agent, dữ liệu nhạy cảm, owner.</p>
@@ -131,7 +136,7 @@ main{{padding:24px}}h2{{margin:0;font-size:24px}}h3{{margin-top:32px}}h4{{margin
 .cn{{flex:none;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}}.cn.big{{width:52px;height:52px;font-size:22px}}
 .how{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}}.box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}}
 section{{margin-top:56px;scroll-margin-top:56px}}.sh{{display:flex;gap:16px;margin-bottom:16px}}.sh p{{margin:4px 0}}
-.stageq{{font-weight:600}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
+.stageq{{font-weight:600}}.btn+.btn{{margin-left:6px}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
 details.step{{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;scroll-margin-top:56px}}
 summary{{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:52px 260px 1fr;gap:10px;align-items:baseline;list-style:none}}summary::-webkit-details-marker{{display:none}}
 .sid{{font-weight:700;color:var(--acc)}}.sname{{font-weight:600}}.sq{{color:var(--mut)}}

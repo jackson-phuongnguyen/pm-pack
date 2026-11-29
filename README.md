@@ -8,7 +8,7 @@
 |---|---|---|---|
 | **1 · Strategy** | 1. Assessment & Discovery, 2. Strategy & Priority | Template Strategy – đầu quý / khi đổi chiến lược. Initiative được duyệt → chạy bằng New Feature | [`files/strategy/strategy.xlsx`](files/strategy/strategy.xlsx) |
 | **2 · Development** | 3. Problem & Solution, 4. Testing & Experiment, 5. GTM & Growth | Template theo loại việc – mỗi việc copy 1 file | [`bug`](files/development/bug.xlsx) · [`small-improvement`](files/development/small-improvement.xlsx) · [`new-feature`](files/development/new-feature.xlsx) |
-| **3 · Operation** | 6. Monitor & Support, 7. Engage | Operating Cadence – 3 sheet: **Loops** (vòng lặp chạy nền), **Informed matrix**, **Source Config** (nguồn dữ liệu, cách kết nối, quyền agent). Không phải template | [`files/operation/operating-cadence.xlsx`](files/operation/operating-cadence.xlsx) |
+| **3 · Operation** | 6. Monitor & Support, 7. Engage | 5 loop chạy nền (Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review). Spec: Loops, Informed matrix, Source Config, L1–L5 (input, prompt, output template, informed people & channel). Output: Operation Log – mỗi loop 1 tab, mỗi lần chạy 1 dòng có ngày cập nhật. Prompt copy dùng ngay: [`prompts/`](prompts/) | [`operating-cadence`](files/operation/operating-cadence.xlsx) · [`operation-log`](files/operation/operation-log.xlsx) |
 
 Thư viện tra cứu / đào tạo: [`files/library/`](files/library/) – 7 worksheet theo stage, 47 step.
 
@@ -27,7 +27,7 @@ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt bu
 
 ## Sửa nội dung & build lại
 
-Nội dung: `src/stage1.py` … `src/stage7.py` (step), `src/res.py` (tài liệu học), `src/checklist.py` (template theo loại việc), `src/cadence.py` (loops), `src/sot.py` (danh sách source cho Source Config).
+Nội dung: `src/stage1.py` … `src/stage7.py` (step), `src/res.py` (tài liệu học), `src/checklist.py` (template theo loại việc), `src/loops.py` (input, prompt, output template của 5 loop), `src/cadence.py` (build Operating Cadence & Operation Log), `src/sot.py` (danh sách source cho Source Config).
 
 ```bash
 cd src && mkdir -p out
@@ -36,7 +36,7 @@ for i in 1 2 3 4 5 6 7; do
   python build.py stage$i "out/$name.xlsx"
 done
 python templates.py && python site.py
-cd .. && rm -rf files index.html && cp -r src/site/. .
+cd .. && rm -rf files prompts index.html && cp -r src/site/. .
 ```
 
 Cần `openpyxl`.
