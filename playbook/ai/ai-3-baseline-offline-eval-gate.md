@@ -21,10 +21,10 @@ _Ví dụ:_ Ranking v3 trên eval set v1: Recall@5 0.42 vs 0.36 (+17%). Slice t�
 
 ## Bảng tra cứu theo loại AI
 
-| Khái niệm | RecSys | Search | LLM Agent |
-|---|---|---|---|
-| **Baseline đơn giản** | Popularity / luật giáo trình | BM25 / ranking hiện tại | Prompt đơn giản / quy trình thủ công |
-| **Metric offline** | Recall@K, NDCG@K, coverage | NDCG, MRR, zero-result rate | Task success, pass@k, tỉ lệ gọi tool đúng |
+| Khái niệm | Ranking | Prediction | Generation | Agent |
+|---|---|---|---|---|
+| **Baseline đơn giản** | Popularity / luật / BM25 / ranking hiện tại | Luật nghiệp vụ / model hiện tại | Prompt đơn giản / mẫu cố định / bản hiện tại | Workflow cố định / quy trình thủ công |
+| **Metric offline** | Recall@K, NDCG, MRR, coverage | Precision / Recall, AUC, MAE, calibration | Điểm rubric, tỉ lệ sai sự thật | Task success, pass@k, tỉ lệ chọn tool đúng |
 
 <details><summary><b>Thuật ngữ trong step này</b></summary>
 
@@ -37,6 +37,7 @@ _Ví dụ:_ Ranking v3 trên eval set v1: Recall@5 0.42 vs 0.36 (+17%). Slice t�
 - **Slice:** Một nhóm con của dữ liệu (user mới, trình độ, loại query) cần đo riêng.
 - **NDCG:** Điểm chất lượng thứ tự: kết quả đúng nằm càng cao càng tốt (0–1).
 - **BM25:** Thuật toán tìm theo từ khoá cổ điển, hay dùng làm baseline cho search.
+- **Recall:** Trong tất cả trường hợp thật sự 'đúng / có', AI bắt được bao nhiêu %.
 
 </details>
 

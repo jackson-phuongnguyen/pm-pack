@@ -7,15 +7,19 @@ Thuật ngữ dùng trong playbook. Mỗi file step cũng có mục *Thuật ng�
 | **A/B** | A/B test – chia user ngẫu nhiên thành nhóm cũ (A) và nhóm mới (B) để đo impact thật. |
 | **AC** | Acceptance Criteria – điều kiện kiểm được (có/không) để nghiệm thu một user story. |
 | **Activation** | Tỉ lệ user mới làm được hành động cốt lõi lần đầu (chạm tới giá trị). |
+| **Agent (loại AI)** | AI thực hiện chuỗi hành động nhiều bước, gọi tool, thay đổi trạng thái hệ thống. |
 | **Agent loop** | Vòng lặp model tự quyết bước tiếp theo: lập plan → gọi tool → quan sát → lặp. |
 | **Agent memory** | Thông tin agent lưu lại: ngắn hạn trong phiên, dài hạn qua các phiên. |
 | **Aha moment** | Khoảnh khắc user cảm nhận giá trị lần đầu; hành động gắn mạnh với retention. |
+| **AUC** | Điểm 0.5–1 đo model tách 2 lớp tốt cỡ nào, không phụ thuộc ngưỡng. |
 | **Baseline** | Phương án đơn giản hoặc phiên bản đang chạy để so sánh. |
 | **BM25** | Thuật toán tìm theo từ khoá cổ điển, hay dùng làm baseline cho search. |
 | **CAC** | Customer Acquisition Cost – chi phí để có 1 user mới. |
+| **Calibration** | Xác suất model đưa ra khớp với thực tế (nói 80% thì đúng ~80%). |
 | **Canary** | Mở cho một nhóm rất nhỏ trước khi mở rộng. |
 | **Candidate generation** | Bước lấy nhanh vài trăm ứng viên trước khi ranking kỹ. |
 | **Capacity** | Lượng thời gian thực team có (đã trừ nghỉ, họp, support). |
+| **Class imbalance** | Một lớp rất hiếm so với lớp còn lại (vd fraud) – cần đo riêng lớp hiếm. |
 | **Cohort** | Nhóm user bắt đầu cùng thời điểm; retention cohort theo dõi nhóm đó qua thời gian. |
 | **Cold start** | User hoặc item mới, chưa có dữ liệu để model dựa vào. |
 | **Context engineering** | Chọn và sắp xếp thông tin đưa vào context window cho mỗi lần gọi model. |
@@ -38,8 +42,10 @@ Thuật ngữ dùng trong playbook. Mỗi file step cũng có mục *Thuật ng�
 | **Feature store** | Nơi lưu & phục vụ feature dùng chung cho train và chạy thật. |
 | **Feedback loop** | Output của model ảnh hưởng dữ liệu train lần sau, có thể tự củng cố sai lệch. |
 | **Funnel** | Chuỗi bước user đi qua (thấy → bấm → làm → hoàn thành); đo tỉ lệ rơi ở mỗi bước. |
+| **Generation (loại AI)** | AI tạo ra nội dung mới – trả lời, tóm tắt, viết copy. |
 | **Go/No-go** | Quyết định chính thức có release hay không. |
 | **Golden set** | Eval set có đáp án / nhãn chuẩn do người xác nhận. |
+| **Ground truth** | Nhãn đúng thật sự, dùng để chấm model. |
 | **Growth loop** | Cơ chế user cũ tạo ra user mới / quay lại (vd mời bạn), khác funnel một chiều. |
 | **Guardrail** | Metric không được xấu đi khi tối ưu metric chính (vd tỉ lệ tắt thông báo, khiếu nại). |
 | **Hallucination** | LLM tạo ra thông tin sai nhưng trông hợp lý. |
@@ -54,11 +60,13 @@ Thuật ngữ dùng trong playbook. Mỗi file step cũng có mục *Thuật ng�
 | **Kill switch** | Công tắc tắt ngay tính năng / model khi có vấn đề. |
 | **KR** | Key Result – kết quả đo được của một Objective (outcome, không phải output). |
 | **LLM-as-judge** | Dùng LLM chấm output theo rubric; phải hiệu chỉnh với người chấm. |
+| **MAE** | Mean Absolute Error – sai số tuyệt đối trung bình của dự đoán số. |
 | **MAU** | Monthly Active Users – số user hoạt động trong tháng. |
 | **MDE** | Minimum Detectable Effect – mức thay đổi nhỏ nhất experiment có thể phát hiện; quyết định sample size. |
 | **Model card** | Tài liệu ngắn mô tả model dùng cho gì, đo thế nào, giới hạn ở đâu. |
 | **MRR** | Trung bình nghịch đảo vị trí của kết quả đúng đầu tiên. |
 | **MTTR** | Mean Time To Recovery – thời gian trung bình để khắc phục sự cố. |
+| **Mức tự chủ** | AI chỉ gợi ý (người quyết), tự động 1 bước, hay tự động nhiều bước. |
 | **NDCG** | Điểm chất lượng thứ tự: kết quả đúng nằm càng cao càng tốt (0–1). |
 | **Non-goals** | Những việc chủ động KHÔNG làm trong phạm vi này. |
 | **North Star** | North Star Metric (NSM) – 1 metric chính phản ánh giá trị user nhận được, dẫn tới doanh thu. |
@@ -78,7 +86,9 @@ Thuật ngữ dùng trong playbook. Mỗi file step cũng có mục *Thuật ng�
 | **Positioning** | Định vị: sản phẩm tốt nhất ở điều gì, cho ai, so với giải pháp thay thế nào. |
 | **Postmortem** | Phân tích sau sự cố (không đổ lỗi): timeline, nguyên nhân gốc, action phòng tránh. |
 | **PRD** | Product Requirements Document – tài liệu mô tả vấn đề, giải pháp, metric, user story, AC. |
+| **Precision** | Trong những gì AI nói là 'đúng / có', bao nhiêu % thật sự đúng. |
 | **Precision@K** | Trong K kết quả đầu, bao nhiêu % là đúng. |
+| **Prediction (loại AI)** | AI tạo ra 1 nhãn hoặc 1 con số cho mỗi input – fraud, churn, forecast, OCR. |
 | **Product Health** | SoT tổng hợp sức khoẻ sản phẩm định kỳ: PMF, adoption, chất lượng, bất thường. |
 | **Prompt injection** | Nội dung từ bên ngoài (web, tài liệu, user) chứa lệnh điều khiển LLM / agent làm việc khác. |
 | **Prototype** | Bản mô phỏng (thường Figma) để test trước khi code. |
@@ -86,7 +96,9 @@ Thuật ngữ dùng trong playbook. Mỗi file step cũng có mục *Thuật ng�
 | **RACI** | Ai Responsible (làm), Accountable (chịu trách nhiệm), Consulted (được hỏi), Informed (được báo). |
 | **RAG** | Retrieval-Augmented Generation – lấy tài liệu liên quan đưa vào context để LLM trả lời. |
 | **RAID** | SoT ghi Risks, Assumptions, Issues, Dependencies – mỗi dòng có owner và ngày xem lại. |
+| **Ranking (loại AI)** | AI tạo ra danh sách xếp thứ tự – RecSys, Search, feed. |
 | **Re-rank** | Sắp xếp lại kết quả sau model theo luật kinh doanh / đa dạng. |
+| **Recall** | Trong tất cả trường hợp thật sự 'đúng / có', AI bắt được bao nhiêu %. |
 | **Recall@K** | Trong K kết quả đầu, lấy được bao nhiêu % thứ đúng. |
 | **Reformulation** | User sửa lại query ngay sau khi tìm – dấu hiệu kết quả chưa tốt. |
 | **Regression** | Test lại phần cũ để chắc thay đổi mới không làm hỏng. |

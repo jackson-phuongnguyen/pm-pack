@@ -2,7 +2,7 @@
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
-from openpyxl.formatting.rule import CellIsRule
+from openpyxl.formatting.rule import CellIsRule, FormulaRule
 import build, ai
 from build import put, section, header, est, setw, F, DARK, HEAD, FILL
 
@@ -14,7 +14,7 @@ ORDER = ["AI-1", "AI-2", "AI-S", "AI-3", "AI-4"]
 def overview(wb):
     ws = wb.create_sheet("AI-0 Overview", 1); setw(ws); ws.sheet_view.showGridLines = False
     ws.sheet_properties.tabColor = "6D28D9"
-    ws.column_dimensions["F"].width = 22; ws.column_dimensions["G"].width = 22
+    ws.column_dimensions["A"].width = 12; ws.column_dimensions["F"].width = 22; ws.column_dimensions["G"].width = 22
     put(ws, 1, 1, 8, "AI-0 · OVERVIEW – đọc trước khi bắt đầu", Font(name=F, size=14, bold=True, color="FFFFFF"), PURPLE, 26)
     r = section(ws, 3, "4 CÂU HỎI CỦA MỌI SẢN PHẨM AI (làm theo đúng thứ tự)")
     for i, (q, tab) in enumerate([("Output tốt là gì? – định nghĩa chất lượng & metric", "AI-1"),
@@ -23,12 +23,18 @@ def overview(wb):
                                   ("Giữ được chất lượng không? – monitoring, cập nhật eval set", "Operation: Daily Pulse, Weekly Review")], 1):
         put(ws, r, 1, 1, i); put(ws, r, 2, 5, q, Font(name=F, size=10, bold=True)); put(ws, r, 6, 8, tab, None, None, 20); r += 1
     r += 1
+    r = section(ws, r, "4 LOẠI AI (MECE – chọn theo output CUỐI user nhận)")
+    r = header(ws, r, [(1, 2, "Loại"), (3, 3, "Output"), (4, 5, "Ví dụ"), (6, 8, "Offline metric tiêu biểu")])
+    for a, b, c, d in ai.CLASSIFY:
+        put(ws, r, 1, 2, a, Font(name=F, size=10, bold=True)); put(ws, r, 3, 3, b); put(ws, r, 4, 5, c); put(ws, r, 6, 8, d, None, None, max(est(b, 36), est(c, 60), 30)); r += 1
+    put(ws, r, 1, 8, ai.CLASSIFY_RULE, Font(name=F, size=9, bold=True, color="6D28D9"), None, 30, box=False); r += 1
+    put(ws, r, 1, 8, "Mức tự chủ (trục phụ): " + " → ".join(ai.AUTONOMY) + ". Tự chủ càng cao, AI-4 càng phải chặt.", Font(name=F, size=9, italic=True, color="4B5563"), None, 18, box=False); r += 2
     r = section(ws, r, "KHUNG 5 KHÂU – mọi hệ thống AI đều đi qua 5 khâu này (dùng ở AI-S và để debug)")
-    r = header(ws, r, [(1, 2, "Khâu"), (3, 3, "Câu hỏi"), (4, 4, "RecSys"), (5, 5, "Search"), (6, 8, "LLM Agent")])
-    for k, q, a, b, c in ai.PIPELINE:
-        put(ws, r, 1, 2, k, Font(name=F, size=10, bold=True)); put(ws, r, 3, 3, q); put(ws, r, 4, 4, a); put(ws, r, 5, 5, b)
-        put(ws, r, 6, 8, c, None, None, max(est(a, 32), est(b, 32), est(c, 40))); r += 1
-    put(ws, r, 1, 8, "Khác biệt chính: RecSys & Search chạy pipeline cố định 1 lượt; Agent lặp nhiều vòng và để model tự quyết bước tiếp theo.", Font(name=F, size=9, italic=True, color="4B5563"), None, 18, box=False); r += 2
+    r = header(ws, r, [(1, 1, "Khâu"), (2, 2, "Câu hỏi"), (3, 3, "Ranking"), (4, 4, "Prediction"), (5, 5, "Generation"), (6, 8, "Agent")])
+    for k, q, a, b, c, d in ai.PIPELINE:
+        put(ws, r, 1, 1, k, Font(name=F, size=9, bold=True)); put(ws, r, 2, 2, q); put(ws, r, 3, 3, a); put(ws, r, 4, 4, b); put(ws, r, 5, 5, c)
+        put(ws, r, 6, 8, d, None, None, max(est(a, 30), est(b, 30), est(c, 30), est(d, 40))); r += 1
+    put(ws, r, 1, 8, "Ranking, Prediction (và phần lớn Generation) chạy pipeline cố định 1 lượt; Agent lặp nhiều vòng và để model tự quyết bước tiếp theo.", Font(name=F, size=9, italic=True, color="4B5563"), None, 18, box=False); r += 2
     r = section(ws, r, "PHẦN XUYÊN SUỐT")
     for k, d in ai.CROSS:
         put(ws, r, 1, 2, k, Font(name=F, size=10, bold=True), HEAD); put(ws, r, 3, 8, d, None, None, est(d, 150)); r += 1
@@ -64,51 +70,69 @@ def build_name(tid):
 
 
 def checklist(wb, refs):
-    ws = wb.create_sheet("0-AI Checklist", 0); setw(ws); ws.sheet_view.showGridLines = False
+    ws = wb.create_sheet("0-AI Checklist", 0); ws.sheet_view.showGridLines = False
     ws.sheet_properties.tabColor = "6D28D9"
-    ws.column_dimensions["C"].width = 46; ws.column_dimensions["D"].width = 30
-    ws.column_dimensions["F"].width = 22; ws.column_dimensions["G"].width = 22
-    put(ws, 1, 1, 8, "AI COMPANION – đi kèm mọi việc có AI / ML", Font(name=F, size=14, bold=True, color="FFFFFF"), PURPLE, 26)
-    put(ws, 2, 1, 8, "Owner: DS / ML lead. Đọc AI-0 trước. Mỗi cổng phải ĐẠT trước khi template chính đi tiếp (dòng 🤖). File này sống lâu hơn feature: giữ eval set và Eval Log.", Font(name=F, size=9, italic=True, color="4B5563"), None, 28, box=False)
+    for c, w in zip("ABCDEFGHIJ", [5, 22, 52, 16, 16, 14, 12, 12, 24, 22]):
+        ws.column_dimensions[c].width = w
+    put(ws, 1, 1, 10, "AI COMPANION – chọn 3 ô vàng bên dưới là ra checklist", Font(name=F, size=14, bold=True, color="FFFFFF"), PURPLE, 26)
+    put(ws, 2, 1, 10, "Owner: DS / ML lead. Chưa biết chọn loại AI? Xem tab AI-0 (4 loại, chọn theo output cuối user nhận). Mỗi cổng phải ĐẠT trước khi template chính đi tiếp (dòng 🤖).",
+        Font(name=F, size=9, italic=True, color="4B5563"), None, 28, box=False)
     r = 4
     cells = {}
-    for lab in ["Feature / thư mục việc (link)", "Loại AI", "Loại việc hiện tại", "Model / component", "DS / ML owner", "PO"]:
-        put(ws, r, 1, 3, lab, Font(name=F, size=10, bold=True), HEAD); put(ws, r, 4, 8, "", None, FILL, 20); cells[lab] = f"D{r}"; r += 1
-    dv1 = DataValidation(type="list", formula1='"RecSys,Search,LLM Agent,Khác"', allow_blank=True)
-    dv2 = DataValidation(type="list", formula1='"' + ",".join(WORK_TYPES) + '"', allow_blank=True)
-    for d in (dv1, dv2): ws.add_data_validation(d)
-    dv1.add(cells["Loại AI"]); dv2.add(cells["Loại việc hiện tại"])
-    r += 1
-    r = section(ws, r, "CÁC CỔNG – mức áp dụng tự đổi theo 'Loại việc hiện tại'")
-    r = header(ws, r, [(1, 1, "#"), (2, 2, "Tab"), (3, 3, "Câu hỏi cần chốt"), (4, 4, "Mức áp dụng"), (5, 5, "Làm cùng"), (6, 6, "Trạng thái"), (7, 7, "Eval"), (8, 8, "Mở tab")])
-    first = r
-    # bảng ma trận đặt bên dưới để công thức tra
-    mat_row0 = r + len(ORDER) + 4
+    for lab, opts in [("① Loại AI (chính)", ai.AI_TYPES), ("② Loại việc hiện tại", WORK_TYPES), ("③ Mức tự chủ", ai.AUTONOMY)]:
+        put(ws, r, 1, 3, lab, Font(name=F, size=11, bold=True), HEAD); put(ws, r, 4, 6, "", Font(name=F, size=11, bold=True), FILL, 22)
+        dv = DataValidation(type="list", formula1='"' + ",".join(opts) + '"', allow_blank=True); ws.add_data_validation(dv); dv.add(f"D{r}")
+        cells[lab[0]] = f"$D${r}"; r += 1
+    for lab in ["Feature / thư mục việc (link)", "Model / component", "DS / ML owner · PO"]:
+        put(ws, r, 1, 3, lab, Font(name=F, size=10, bold=True), HEAD); put(ws, r, 4, 10, "", None, FILL, 20); r += 1
+    T, W, A = cells["①"], cells["②"], cells["③"]
+    prog_row = r; r += 2
+    r = section(ws, r, "CHECKLIST – dòng xám = không áp dụng cho lựa chọn của bạn (lọc cột 'Cần làm?' = Cần làm để ẩn)")
+    heads = ["#", "Cổng", "Việc", "Loại AI", "Loại việc", "Cần làm?", "Trạng thái", "Eval cổng", "Ghi chú / link output", "Mở hướng dẫn"]
+    for i, h in enumerate(heads, 1):
+        put(ws, r, i, i, h, Font(name=F, size=10, bold=True), HEAD)
+    hdr = r; first = r + 1
     dvs = DataValidation(type="list", formula1='"Chưa làm,Đang làm,Xong,Bỏ qua"', allow_blank=True); ws.add_data_validation(dvs)
-    for i, tid in enumerate(ORDER):
-        s = next(x for x in ai.STAGE["steps"] if x["id"] == tid); x = refs[tid]
-        put(ws, r, 1, 1, i + 1); put(ws, r, 2, 2, f"{tid} · {s['name']}", Font(name=F, size=10, bold=True)); put(ws, r, 3, 3, s["q"])
-        mr = mat_row0 + 1 + i
-        put(ws, r, 4, 4, f'=IF({cells["Loại việc hiện tại"]}="","(chọn loại việc)",INDEX($C${mr}:$G${mr},MATCH({cells["Loại việc hiện tại"]},$C${mat_row0}:$G${mat_row0},0)))')
-        put(ws, r, 5, 5, ai.COLLAB[tid]); put(ws, r, 6, 6, "Chưa làm", None, FILL); dvs.add(f"F{r}")
-        put(ws, r, 7, 7, f"='{x['tab']}'!{x['res']}")
-        put(ws, r, 8, 8, f"→ {x['tab']}", Font(name=F, size=10, color="1D4ED8", underline="single")); ws.cell(r, 8).hyperlink = f"#'{x['tab']}'!A1"
-        ws.row_dimensions[r].height = max(34, est(s["q"], 44)); r += 1
-    ws.conditional_formatting.add(f"G{first}:G{r-1}", CellIsRule(operator="equal", formula=['"PASS"'], fill=PatternFill("solid", fgColor="BBF7D0")))
-    ws.conditional_formatting.add(f"F{first}:F{r-1}", CellIsRule(operator="equal", formula=['"Xong"'], fill=PatternFill("solid", fgColor="BBF7D0")))
+    for n, (gate, task, types, wts) in enumerate(ai.ITEMS, 1):
+        r += 1
+        x = refs[gate]
+        tcode = types
+        cond_type = (f'OR("{tcode}"="Tất cả",ISNUMBER(SEARCH({T},"{tcode}")))' if tcode != "TỰ ĐỘNG"
+                     else f'AND({A}<>"",{A}<>"{ai.AUTONOMY[0]}")')
+        cond_wt = f'ISNUMBER(SEARCH({W},"{"|".join(wts)}"))'
+        need = f'=IF(OR({T}="",{W}=""),"(chọn ① ②)",IF(AND({cond_type},{cond_wt}),"Cần làm","—"))'
+        vals = [n, gate, task, "Tất cả" if tcode == "Tất cả" else ("Mức tự chủ cao" if tcode == "TỰ ĐỘNG" else tcode), ", ".join(wts), need, "Chưa làm", f"='{x['tab']}'!{x['res']}", "", f"→ {x['tab']}"]
+        for i, v in enumerate(vals, 1):
+            put(ws, r, i, i, v, Font(name=F, size=10, bold=(i == 2), color=("1D4ED8" if i == 10 else None), underline=("single" if i == 10 else None)),
+                FILL if i in (7, 9) else None)
+        ws.cell(r, 10).hyperlink = f"#'{x['tab']}'!A1"
+        dvs.add(f"G{r}")
+        ws.row_dimensions[r].height = max(22, est(task, 52))
+    last = r
+    rng = f"A{first}:J{last}"
+    ws.conditional_formatting.add(rng, FormulaRule(formula=[f'$F{first}="—"'], fill=PatternFill("solid", fgColor="E5E7EB"), font=Font(color="9CA3AF")))
+    ws.conditional_formatting.add(f"F{first}:F{last}", CellIsRule(operator="equal", formula=['"Cần làm"'], fill=PatternFill("solid", fgColor="EDE9FE")))
+    ws.conditional_formatting.add(f"G{first}:G{last}", CellIsRule(operator="equal", formula=['"Xong"'], fill=PatternFill("solid", fgColor="BBF7D0")))
+    ws.conditional_formatting.add(f"H{first}:H{last}", CellIsRule(operator="equal", formula=['"PASS"'], fill=PatternFill("solid", fgColor="BBF7D0")))
+    ws.auto_filter.ref = f"A{hdr}:J{last}"
+    Fr, Gr = f"F{first}:F{last}", f"G{first}:G{last}"
+    put(ws, prog_row, 1, 3, "Tiến độ (chỉ tính dòng 'Cần làm')", Font(name=F, size=10, bold=True), HEAD)
+    put(ws, prog_row, 4, 4, f'=IFERROR(COUNTIFS({Fr},"Cần làm",{Gr},"Xong")/(COUNTIF({Fr},"Cần làm")-COUNTIFS({Fr},"Cần làm",{Gr},"Bỏ qua")),0)', Font(name=F, size=11, bold=True))
+    ws.cell(prog_row, 4).number_format = "0%"
+    put(ws, prog_row, 5, 10, f'=COUNTIFS({Fr},"Cần làm",{Gr},"Xong")&" / "&(COUNTIF({Fr},"Cần làm")-COUNTIFS({Fr},"Cần làm",{Gr},"Bỏ qua"))&" việc · cổng PASS: "&COUNTIF(H{first}:H{last},"PASS")&" (chi tiết từng cổng ở tab AI-1 … AI-4)"', Font(name=F, size=10))
     r += 2
-    assert r == mat_row0 - 1 or True
-    r = mat_row0 - 1
-    put(ws, r, 1, 8, "Ma trận áp dụng (tham chiếu – xem giải thích ở AI-0)", Font(name=F, size=9, bold=True, color="6B7280"), None, 18, box=False); r += 1
-    put(ws, r, 1, 2, "Tab", Font(name=F, size=9, bold=True), HEAD)
-    for i, w in enumerate(WORK_TYPES): put(ws, r, 3 + i, 3 + i, w, Font(name=F, size=9, bold=True), HEAD)
-    r += 1
+    r = section(ws, r, "MỨC ÁP DỤNG CỦA TỪNG CỔNG THEO LOẠI VIỆC (tham chiếu)")
+    put(ws, r, 1, 2, "Cổng", Font(name=F, size=9, bold=True), HEAD); put(ws, r, 3, 3, "Đang chọn", Font(name=F, size=9, bold=True), HEAD)
+    for i, w in enumerate(WORK_TYPES): put(ws, r, 4 + i, 4 + i, w, Font(name=F, size=9, bold=True), HEAD)
+    mh = r; r += 1
     for tid in ORDER:
-        put(ws, r, 1, 2, tid, Font(name=F, size=9))
+        put(ws, r, 1, 2, f"{tid} · {build_name(tid)}", Font(name=F, size=9, bold=True))
+        put(ws, r, 3, 3, f'=IF({W}="","",INDEX($D{r}:$H{r},MATCH({W},$D${mh}:$H${mh},0)))', Font(name=F, size=9, bold=True, color="6D28D9"))
         h = 24
         for i, w in enumerate(WORK_TYPES):
-            v = ai.APPLY[tid][w]; put(ws, r, 3 + i, 3 + i, v, Font(name=F, size=9)); h = max(h, est(v, 30))
+            v = ai.APPLY[tid][w]; put(ws, r, 4 + i, 4 + i, v, Font(name=F, size=9)); h = max(h, est(v, 16))
         ws.row_dimensions[r].height = h; r += 1
+    ws.freeze_panes = f"A{hdr + 1}"
 
 
 def eval_log(wb):

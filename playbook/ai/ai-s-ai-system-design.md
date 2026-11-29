@@ -21,12 +21,12 @@ _Ví dụ:_ Pipeline cố định 5 khâu: lấy 200 bài cùng trình độ →
 
 ## Bảng tra cứu theo loại AI
 
-| Khái niệm | RecSys | Search | LLM Agent |
-|---|---|---|---|
-| **Orchestration** | Pipeline cố định 1 lượt | Pipeline cố định 1 lượt | Vòng lặp agent: plan → tool → quan sát |
-| **Memory** | Lịch sử tương tác, embedding user | Lịch sử tìm kiếm, cá nhân hoá | Ngắn hạn (phiên) + dài hạn (qua phiên) |
-| **Context** | Context features | Bối cảnh query / phiên | System prompt, retrieval, memory, tool result – theo ngân sách token |
-| **Metric theo khâu** | Recall (Retrieve), NDCG (Infer) | Recall (Retrieve), NDCG / MRR (Infer) | Chọn tool đúng (Act), task success (tổng) |
+| Khái niệm | Ranking | Prediction | Generation | Agent |
+|---|---|---|---|---|
+| **Orchestration** | Pipeline 1 lượt: candidate → ranking → re-rank | Pipeline 1 lượt: feature → model → ngưỡng → hành động | 1 lần gọi hoặc chuỗi cố định (RAG → sinh → kiểm) | Vòng lặp agent: plan → tool → quan sát |
+| **Memory** | Lịch sử tương tác, embedding | Lịch sử feature của user / giao dịch | Lịch sử hội thoại trong phiên | Ngắn hạn (phiên) + dài hạn (qua phiên) |
+| **Context** | Context features, số candidate | Feature tại thời điểm dự đoán | System prompt, tài liệu retrieval – theo ngân sách token | System prompt, retrieval, memory, tool result – theo ngân sách token |
+| **Metric theo khâu** | Recall (Retrieve), NDCG (Infer) | AUC / precision (Infer), độ trễ feature | Recall tài liệu (Retrieve), rubric (Infer) | Chọn tool đúng (Act), task success (tổng) |
 
 <details><summary><b>Thuật ngữ trong step này</b></summary>
 
@@ -38,6 +38,7 @@ _Ví dụ:_ Pipeline cố định 5 khâu: lấy 200 bài cùng trình độ →
 - **Agent loop:** Vòng lặp model tự quyết bước tiếp theo: lập plan → gọi tool → quan sát → lặp.
 - **Trace:** Bản ghi từng bước agent / pipeline đã làm, dùng để debug và chấm.
 - **Fallback:** Phương án trả về khi model / tool lỗi (luật đơn giản, bản cũ).
+- **Recall:** Trong tất cả trường hợp thật sự 'đúng / có', AI bắt được bao nhiêu %.
 
 </details>
 

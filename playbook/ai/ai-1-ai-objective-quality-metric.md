@@ -21,11 +21,11 @@ _Ví dụ:_ Output tốt = bài đúng trình độ, chưa học, user học xon
 
 ## Bảng tra cứu theo loại AI
 
-| Khái niệm | RecSys | Search | LLM Agent |
-|---|---|---|---|
-| **Online metric** | Completion / convert / giá trị dài hạn | Success rate, time to success, reformulation | Task hoàn thành, escalation, chi phí / task |
-| **Offline proxy** | Recall@K, NDCG@K, coverage | NDCG, MRR, zero-result rate | Task success, pass@k trên eval set |
-| **Guardrail hay dùng** | Đa dạng, popularity bias, cold start | Latency, zero-result, nội dung không phù hợp | Hành động sai, lộ dữ liệu, chi phí, latency |
+| Khái niệm | Ranking | Prediction | Generation | Agent |
+|---|---|---|---|---|
+| **Online metric** | Completion / convert / giá trị dài hạn; search: success rate, reformulation | Tỉ lệ bắt đúng (vd fraud chặn được), chi phí do sai | Tỉ lệ user dùng / chấp nhận output, tỉ lệ phải sửa lại | Task hoàn thành, escalation, chi phí / task |
+| **Offline proxy** | Recall@K, NDCG@K, MRR, coverage | Precision / Recall tại ngưỡng, AUC, MAE (forecast) | Điểm rubric (người / LLM-judge), tỉ lệ đúng sự thật | Task success, pass@k trên eval set |
+| **Guardrail hay dùng** | Đa dạng, popularity bias, zero-result, latency | Bias giữa nhóm user, tỉ lệ chặn nhầm | Nội dung có hại, sai sự thật, độ dài, chi phí | Hành động sai, lộ dữ liệu, chi phí, latency |
 
 <details><summary><b>Thuật ngữ trong step này</b></summary>
 
@@ -37,6 +37,8 @@ _Ví dụ:_ Output tốt = bài đúng trình độ, chưa học, user học xon
 - **Offline proxy:** Metric offline dùng thay cho metric online; phải có bằng chứng đi cùng chiều.
 - **Baseline:** Phương án đơn giản hoặc phiên bản đang chạy để so sánh.
 - **Slice:** Một nhóm con của dữ liệu (user mới, trình độ, loại query) cần đo riêng.
+- **Mức tự chủ:** AI chỉ gợi ý (người quyết), tự động 1 bước, hay tự động nhiều bước.
+- **Recall:** Trong tất cả trường hợp thật sự 'đúng / có', AI bắt được bao nhiêu %.
 
 </details>
 
@@ -44,13 +46,14 @@ _Ví dụ:_ Output tốt = bài đúng trình độ, chưa học, user học xon
 
 | # | Trường | Mô tả / format | Ví dụ |
 |---|---|---|---|
-| 1 | **Loại AI** | RecSys / Search / LLM Agent / khác (ghi rõ). | _RecSys – gợi ý bài học tiếp theo_ |
-| 2 | **Output tốt là gì** | Mô tả bằng lời từ góc nhìn user, có 2–3 ví dụ tốt và xấu. | _Bài gợi ý đúng trình độ, chưa học, user học xong ≥ 80%. Xấu: bài quá dễ, bài đã học_ |
-| 3 | **Online metric (chính)** | Metric đo trên user thật, gắn với giá trị (không chỉ click). | _% bài gợi ý được học xong trong 24h (baseline 31%)_ |
-| 4 | **Offline proxy** | Metric đo được trên eval set trước khi ra mắt. | _Recall@5 trên lịch sử học tuần gần nhất_ |
-| 5 | **Liên hệ offline ↔ online** | Bằng chứng proxy đi cùng chiều với online (lần thử trước, nghiên cứu). | _2 lần A/B trước: Recall@5 +3% ↔ completion +1.2%_ |
-| 6 | **Guardrail** | Metric không được xấu đi. | _Độ đa dạng chủ đề, tỉ lệ bài quá khó, latency p95 < 200ms_ |
-| 7 | **Ngưỡng 'đủ tốt'** | Mức tối thiểu để được A/B / ra mắt. | _Recall@5 ≥ baseline +5% và không slice nào giảm > 2%_ |
+| 1 | **Loại AI (chính) & loại theo khâu** | Ranking / Prediction / Generation / Agent – chọn theo output CUỐI user nhận; sản phẩm ghép thì ghi thêm loại của từng khâu. | _Ranking – gợi ý bài học tiếp theo (không có khâu Generation)_ |
+| 2 | **Mức tự chủ** | Gợi ý – người quyết / Tự động 1 bước / Tự động nhiều bước. | _Gợi ý – user tự chọn bài_ |
+| 3 | **Output tốt là gì** | Mô tả bằng lời từ góc nhìn user, có 2–3 ví dụ tốt và xấu. | _Bài gợi ý đúng trình độ, chưa học, user học xong ≥ 80%. Xấu: bài quá dễ, bài đã học_ |
+| 4 | **Online metric (chính)** | Metric đo trên user thật, gắn với giá trị (không chỉ click). | _% bài gợi ý được học xong trong 24h (baseline 31%)_ |
+| 5 | **Offline proxy** | Metric đo được trên eval set trước khi ra mắt. | _Recall@5 trên lịch sử học tuần gần nhất_ |
+| 6 | **Liên hệ offline ↔ online** | Bằng chứng proxy đi cùng chiều với online (lần thử trước, nghiên cứu). | _2 lần A/B trước: Recall@5 +3% ↔ completion +1.2%_ |
+| 7 | **Guardrail** | Metric không được xấu đi. | _Độ đa dạng chủ đề, tỉ lệ bài quá khó, latency p95 < 200ms_ |
+| 8 | **Ngưỡng 'đủ tốt'** | Mức tối thiểu để được A/B / ra mắt. | _Recall@5 ≥ baseline +5% và không slice nào giảm > 2%_ |
 
 <details><summary><b>Khung output – copy vào file của bạn để điền</b></summary>
 
@@ -63,7 +66,10 @@ _Ví dụ:_ Output tốt = bài đúng trình độ, chưa học, user học xon
 
 ## Template
 
-### Loại AI
+### Loại AI (chính) & loại theo khâu
+<điền> — nguồn: <link / người / ngày>
+
+### Mức tự chủ
 <điền> — nguồn: <link / người / ngày>
 
 ### Output tốt là gì
@@ -122,10 +128,10 @@ _Ví dụ:_ Output tốt = bài đúng trình độ, chưa học, user học xon
 
 | # | Tiêu chí (cách kiểm) | 1 – Yếu | 3 – Đạt | 5 – Great |
 |---|---|---|---|---|
-| 1 | **Định nghĩa 'tốt' rõ** – kiểm: Trường 2 | Chung chung ('chính xác hơn') | Có mô tả | Mô tả + ví dụ tốt/xấu từ output thật |
-| 2 | **Online metric gắn giá trị** – kiểm: Trường 3 | Không có / click thuần | Có metric | Gắn giá trị user, có baseline + nguồn |
-| 3 | **Offline ↔ online** – kiểm: Trường 4, 5 | Không có proxy | Có proxy, chưa có bằng chứng | Có bằng chứng tương quan |
-| 4 | **Guardrail & ngưỡng** – kiểm: Trường 6, 7 | Không có | Có guardrail | Guardrail chất lượng + latency + chi phí, ngưỡng bằng số |
+| 1 | **Định nghĩa 'tốt' rõ** – kiểm: Trường 3 | Chung chung ('chính xác hơn') | Có mô tả | Mô tả + ví dụ tốt/xấu từ output thật |
+| 2 | **Online metric gắn giá trị** – kiểm: Trường 4 | Không có / click thuần | Có metric | Gắn giá trị user, có baseline + nguồn |
+| 3 | **Offline ↔ online** – kiểm: Trường 5, 6 | Không có proxy | Có proxy, chưa có bằng chứng | Có bằng chứng tương quan |
+| 4 | **Guardrail & ngưỡng** – kiểm: Trường 7, 8 | Không có | Có guardrail | Guardrail chất lượng + latency + chi phí, ngưỡng bằng số |
 
 ## D. Resources
 

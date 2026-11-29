@@ -90,8 +90,8 @@ def step_md(st, s):
           f"- **Input (đọc từ SoT):** {s['inp']} – vị trí thật: [`operation/source-config.md`](../../operation/source-config.md)",
           f"- **Output (ghi vào SoT):** {s['out']}", ""]
     if s.get("lookup"):
-        o += ["## Bảng tra cứu theo loại AI", "", "| Khái niệm | RecSys | Search | LLM Agent |", "|---|---|---|---|"]
-        o += [f"| **{esc(a)}** | {esc(b)} | {esc(c)} | {esc(d)} |" for a, b, c, d in s["lookup"]] + [""]
+        o += ["## Bảng tra cứu theo loại AI", "", "| Khái niệm | Ranking | Prediction | Generation | Agent |", "|---|---|---|---|---|"]
+        o += ["| **" + esc(row[0]) + "** | " + " | ".join(esc(x) for x in row[1:]) + " |" for row in s["lookup"]] + [""]
     terms = extras.terms_in(s)
     if terms:
         o += ["<details><summary><b>Thuật ngữ trong step này</b></summary>", ""] + [f"- **{t}:** {d}" for t, d in terms] + ["", "</details>", ""]
@@ -148,16 +148,19 @@ write("playbook/GLOSSARY.md", "\n".join(gl))
 # 1b) AI Companion – playbook/ai/
 def _ai_overview():
     o = ["# AI Companion – đọc trước khi bắt đầu", "",
-         "Đi kèm **mọi việc có AI / ML** (RecSys, Search, LLM Agent, …). Owner: DS / ML lead. File sống lâu hơn feature: giữ eval set và Eval Log; nhiều feature dùng chung 1 model thì dùng chung 1 AI Companion.", "",
+         "Đi kèm **mọi việc có AI / ML** (Ranking, Prediction, Generation, Agent). Owner: DS / ML lead. File sống lâu hơn feature: giữ eval set và Eval Log; nhiều feature dùng chung 1 model thì dùng chung 1 AI Companion.", "",
          "## 4 câu hỏi của mọi sản phẩm AI (làm theo thứ tự)", "",
          "1. **Output tốt là gì?** – định nghĩa chất lượng & metric → [AI-1](" + STEP_PATH["AI-1"].split("/")[-1] + ")",
          "2. **Đo được trước khi ra mắt không?** – eval set & baseline → [AI-2](" + STEP_PATH["AI-2"].split("/")[-1] + "), [AI-3](" + STEP_PATH["AI-3"].split("/")[-1] + ")",
          "3. **Ngoài đời có tốt thật không?** – ra mắt an toàn & A/B → [AI-4](" + STEP_PATH["AI-4"].split("/")[-1] + ") + Experiment Design ở template chính",
          "4. **Giữ được chất lượng không?** – monitoring & cập nhật eval set → Operation: Daily Pulse, Weekly Review", "",
          "Thiết kế hệ thống (harness, data, memory, context, ngân sách, fallback): [AI-S](" + STEP_PATH["AI-S"].split("/")[-1] + ")", "",
-         "## Khung 5 khâu", "", "Mọi hệ thống AI đều đi qua 5 khâu. RecSys & Search chạy **pipeline cố định 1 lượt**; Agent **lặp nhiều vòng** và để model tự quyết bước tiếp theo.", "",
-         "| Khâu | Câu hỏi | RecSys | Search | LLM Agent |", "|---|---|---|---|---|"]
-    o += [f"| **{k}** | {q} | {a} | {b} | {c} |" for k, q, a, b, c in ai.PIPELINE]
+         "## 4 loại AI (MECE – theo output cuối user nhận)", "", "| Loại | Output | Ví dụ | Offline metric tiêu biểu |", "|---|---|---|---|"]
+    o += [f"| **{a}** | {b} | {c} | {d} |" for a, b, c, d in ai.CLASSIFY]
+    o += ["", ai.CLASSIFY_RULE, "", "**Mức tự chủ** (trục phụ): " + " → ".join(ai.AUTONOMY) + ". Tự chủ càng cao, AI-4 càng phải chặt.", "",
+          "## Khung 5 khâu", "", "Mọi hệ thống AI đều đi qua 5 khâu. Ranking, Prediction (và phần lớn Generation) chạy **pipeline cố định 1 lượt**; Agent **lặp nhiều vòng** và để model tự quyết bước tiếp theo.", "",
+          "| Khâu | Câu hỏi | Ranking | Prediction | Generation | Agent |", "|---|---|---|---|---|---|"]
+    o += [f"| **{k}** | {q} | {a} | {b} | {c} | {d} |" for k, q, a, b, c, d in ai.PIPELINE]
     o += ["", "**Phần xuyên suốt**", ""] + [f"- **{k}:** {d}" for k, d in ai.CROSS]
     o += ["", "## Áp dụng theo loại việc", "", "| Tab | New Feature | Small Improvement | Bug | Strategy | Incident |", "|---|---|---|---|---|---|"]
     for s in ai.STAGE["steps"]:
@@ -198,13 +201,16 @@ for t in checklist.TYPES:
     write(TPL_PATH[t["tab"]], "\n".join(o))
 
 aic = ["# AI Companion – Checklist", "", "> Copy vào thư mục việc thành `ai/README.md`. Owner: DS / ML lead. Đọc [`playbook/ai/README.md`](../playbook/ai/README.md) trước.", "",
-       "| Thông tin | |", "|---|---|", "| Feature / thư mục việc | |", "| Loại AI | RecSys / Search / LLM Agent / Khác |", "| Loại việc hiện tại | New Feature / Small Improvement / Bug / Strategy / Incident |",
+       "| Thông tin | |", "|---|---|", "| Feature / thư mục việc | |", "| Loại AI (chính) | Ranking / Prediction / Generation / Agent – theo output cuối |", "| Mức tự chủ | Gợi ý – người quyết / Tự động 1 bước / Tự động nhiều bước |", "| Loại việc hiện tại | New Feature / Small Improvement / Bug / Strategy / Incident |",
        "| Model / component | |", "| DS / ML owner | |", "| PO | |", "",
        "## Các cổng", "", "Mức áp dụng xem cột theo loại việc hiện tại. Output lưu cùng thư mục `ai/`: `<id>-<tên>.md`.", "",
        "| # | Trạng thái | Tab | Câu hỏi cần chốt | New Feature | Small Improvement | Bug | Strategy | Incident | Hướng dẫn | Eval |", "|---|---|---|---|---|---|---|---|---|---|---|"]
 for i, s in enumerate(ai.STAGE["steps"], 1):
     a = ai.APPLY[s["id"]]
     aic.append(f"| {i} | [ ] | **{s['id']} {s['name']}** | {esc(s['q'])} | " + " | ".join(esc(a[w]) for w in ["New Feature", "Small Improvement", "Bug", "Strategy", "Incident"]) + f" | [{s['id']}](../{STEP_PATH[s['id']]}) |  |")
+aic += ["", "## Checklist chi tiết", "", "Giữ lại dòng khớp **Loại AI** và **Loại việc** của bạn (`/pm-start` tự lọc). \"TỰ ĐỘNG\" = áp khi mức tự chủ khác \"Gợi ý\".", "",
+        "| # | Trạng thái | Cổng | Việc | Loại AI | Loại việc |", "|---|---|---|---|---|---|"]
+aic += [f"| {i} | [ ] | {gt} | {esc(t)} | {ty} | {', '.join(w)} |" for i, (gt, t, ty, w) in enumerate(ai.ITEMS, 1)]
 aic += ["", "## Eval Log", "", "Mỗi lần chạy cổng AI-3 (hoặc `/pm-ai-eval`) thêm 1 dòng. Chỉ so các dòng cùng *Eval set version*.", "",
         "| " + " | ".join(ai.EVAL_LOG_COLS) + " |", "|" + "---|" * len(ai.EVAL_LOG_COLS), "| _" + "_ | _".join(ai.EVAL_LOG_EX) + "_ |"]
 write("templates/ai-companion.md", "\n".join(aic))

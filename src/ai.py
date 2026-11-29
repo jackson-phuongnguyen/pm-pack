@@ -303,3 +303,112 @@ GLOSSARY_AI = [
  ("Fallback", "Phương án trả về khi model / tool lỗi (luật đơn giản, bản cũ)."),
  ("Model card", "Tài liệu ngắn mô tả model dùng cho gì, đo thế nào, giới hạn ở đâu."),
 ]
+
+
+# ===== Phân loại MECE theo output cuối user nhận =====
+AI_TYPES = ["Ranking", "Prediction", "Generation", "Agent"]
+AUTONOMY = ["Gợi ý – người quyết", "Tự động 1 bước", "Tự động nhiều bước"]
+CLASSIFY = [
+    ("Ranking", "Danh sách được xếp thứ tự", "RecSys (không query), Search (có query), feed, gợi ý sản phẩm", "Recall@K, NDCG, MRR"),
+    ("Prediction", "Một nhãn hoặc một con số cho mỗi input", "Fraud, churn, credit score, phân loại intent, forecasting, OCR / trích xuất", "Precision / Recall, AUC, MAE"),
+    ("Generation", "Nội dung mới (text, ảnh, audio)", "Chatbot trả lời, tóm tắt, viết copy, câu trả lời RAG", "Điểm rubric (người / LLM-judge), tỉ lệ đúng sự thật"),
+    ("Agent", "Chuỗi hành động nhiều bước, gọi tool, thay đổi trạng thái hệ thống", "Trợ lý thực hiện task, agentic workflow", "Task success, pass@k, tỉ lệ chọn tool đúng"),
+]
+CLASSIFY_RULE = ("Chọn theo output CUỐI user nhận được → mỗi sản phẩm đúng 1 loại chính. Sản phẩm ghép (vd agentic search = Ranking + Generation + Agent): "
+                 "loại chính = output cuối; loại của từng khâu ghi ở AI-S và đo theo metric của loại đó.")
+
+PIPELINE = [
+    ("1. Understand", "Hiểu input / bối cảnh thế nào?", "Query / user understanding, context features", "Tạo feature từ input (giao dịch, hồ sơ)", "Hiểu yêu cầu, chọn hướng trả lời", "Hiểu task, lập plan, ghép context"),
+    ("2. Retrieve", "Lấy ứng viên / thông tin từ đâu?", "Candidate generation / retrieval từ index", "Thường không có; hoặc lấy lịch sử liên quan", "RAG: lấy tài liệu liên quan", "RAG, đọc memory, chọn tool"),
+    ("3. Infer", "Model chấm / sinh ra cái gì?", "Scoring / ranking", "Dự đoán nhãn / số", "LLM sinh nội dung", "LLM suy luận, quyết định bước tiếp"),
+    ("4. Act / Present", "Trả gì cho user / hệ thống?", "Danh sách hiển thị, re-rank theo luật", "Áp ngưỡng → hành động (chặn, duyệt, cảnh báo)", "Hiển thị nội dung, lọc output", "Gọi tool, thực hiện hành động, trả lời"),
+    ("5. Learn", "Học lại từ đâu?", "Click, convert → retrain", "Nhãn thật về sau → retrain", "Feedback, user sửa lại → cập nhật eval / prompt", "Trace, feedback, ghi memory → cập nhật eval set"),
+]
+CROSS[0] = ("Orchestration / harness", "Pipeline cố định 1 lượt (Ranking, Prediction, phần lớn Generation) hay vòng lặp agent: số bước tối đa, điều kiện dừng, khi nào chuyển cho người")
+
+LOOKUP = {
+ "AI-1": [("Online metric", "Completion / convert / giá trị dài hạn; search: success rate, reformulation", "Tỉ lệ bắt đúng (vd fraud chặn được), chi phí do sai", "Tỉ lệ user dùng / chấp nhận output, tỉ lệ phải sửa lại", "Task hoàn thành, escalation, chi phí / task"),
+          ("Offline proxy", "Recall@K, NDCG@K, MRR, coverage", "Precision / Recall tại ngưỡng, AUC, MAE (forecast)", "Điểm rubric (người / LLM-judge), tỉ lệ đúng sự thật", "Task success, pass@k trên eval set"),
+          ("Guardrail hay dùng", "Đa dạng, popularity bias, zero-result, latency", "Bias giữa nhóm user, tỉ lệ chặn nhầm", "Nội dung có hại, sai sự thật, độ dài, chi phí", "Hành động sai, lộ dữ liệu, chi phí, latency")],
+ "AI-2": [("Eval set", "Interaction lịch sử tách theo thời gian; query–kết quả có nhãn relevance", "Mẫu có nhãn thật (ground truth), tách theo thời gian", "Bộ input thật + output tham chiếu hoặc rubric", "Bộ golden task nhiều bước + rubric"),
+          ("Ai / cái gì chấm", "Hành vi user hoặc rater theo guideline", "Nhãn thật (kết quả xảy ra sau đó)", "Người chấm theo rubric + LLM-judge đã hiệu chỉnh", "Người chấm theo rubric + kiểm tự động trạng thái cuối"),
+          ("Ca khó điển hình", "User / item mới (cold start), query hiếm, zero-result", "Lớp hiếm (class imbalance), ca sát ngưỡng", "Câu hỏi ngoài phạm vi, cần trích nguồn, dễ hallucination", "Task nhiều bước, tool lỗi, input có prompt injection")],
+ "AI-S": [("Orchestration", "Pipeline 1 lượt: candidate → ranking → re-rank", "Pipeline 1 lượt: feature → model → ngưỡng → hành động", "1 lần gọi hoặc chuỗi cố định (RAG → sinh → kiểm)", "Vòng lặp agent: plan → tool → quan sát"),
+          ("Memory", "Lịch sử tương tác, embedding", "Lịch sử feature của user / giao dịch", "Lịch sử hội thoại trong phiên", "Ngắn hạn (phiên) + dài hạn (qua phiên)"),
+          ("Context", "Context features, số candidate", "Feature tại thời điểm dự đoán", "System prompt, tài liệu retrieval – theo ngân sách token", "System prompt, retrieval, memory, tool result – theo ngân sách token"),
+          ("Metric theo khâu", "Recall (Retrieve), NDCG (Infer)", "AUC / precision (Infer), độ trễ feature", "Recall tài liệu (Retrieve), rubric (Infer)", "Chọn tool đúng (Act), task success (tổng)")],
+ "AI-3": [("Baseline đơn giản", "Popularity / luật / BM25 / ranking hiện tại", "Luật nghiệp vụ / model hiện tại", "Prompt đơn giản / mẫu cố định / bản hiện tại", "Workflow cố định / quy trình thủ công"),
+          ("Metric offline", "Recall@K, NDCG, MRR, coverage", "Precision / Recall, AUC, MAE, calibration", "Điểm rubric, tỉ lệ sai sự thật", "Task success, pass@k, tỉ lệ chọn tool đúng")],
+ "AI-4": [("Rủi ro đặc trưng", "Filter bubble, popularity bias, nội dung nhạy cảm", "Bias giữa nhóm user, quyết định khó giải thích, chặn nhầm", "Nội dung có hại, sai sự thật, prompt injection qua tài liệu", "Prompt injection, hành động sai không đảo ngược, lộ dữ liệu qua memory"),
+          ("Ra mắt an toàn", "Shadow → canary → A/B (đủ lâu vượt novelty)", "Shadow (chỉ chấm, không chặn) → % → A/B", "Shadow → nội bộ → %; lọc output", "Shadow → nội bộ → %; kill switch theo tool; người duyệt hành động quan trọng")],
+}
+for _s in STAGE["steps"]:
+    _s["lookup"] = LOOKUP[_s["id"]]
+    if _s["id"] == "AI-1":
+        _s["tpl"][0] = ("Loại AI (chính) & loại theo khâu", "Ranking / Prediction / Generation / Agent – chọn theo output CUỐI user nhận; sản phẩm ghép thì ghi thêm loại của từng khâu.", "Ranking – gợi ý bài học tiếp theo (không có khâu Generation)")
+        _s["tpl"].insert(1, ("Mức tự chủ", "Gợi ý – người quyết / Tự động 1 bước / Tự động nhiều bước.", "Gợi ý – user tự chọn bài"))
+
+# ===== Checklist chi tiết: (gate, việc, loại AI áp dụng, loại việc áp dụng) =====
+NF, SI, BUG, ST, INC = "New Feature", "Small Improvement", "Bug", "Strategy", "Incident"
+ALL_T = "Tất cả"
+ITEMS = [
+ ("AI-1", "Viết định nghĩa 'output tốt' kèm ví dụ tốt / xấu", ALL_T, [NF, SI, ST]),
+ ("AI-1", "Chọn online metric gắn giá trị (không chỉ click)", ALL_T, [NF, ST]),
+ ("AI-1", "Chọn offline proxy + bằng chứng đi cùng chiều online", ALL_T, [NF, SI]),
+ ("AI-1", "Đặt guardrail & ngưỡng 'đủ tốt' bằng số", ALL_T, [NF, SI]),
+ ("AI-1", "Định nghĩa 'liên quan' cho từng vị trí trong danh sách", "Ranking", [NF]),
+ ("AI-1", "Chọn ngưỡng quyết định & chi phí khi sai (chặn nhầm vs bỏ sót)", "Prediction", [NF, SI]),
+ ("AI-1", "Viết rubric chất lượng: đúng sự thật, đúng giọng, đủ ý", "Generation", [NF, SI]),
+ ("AI-1", "Định nghĩa task thành công & khi nào phải chuyển cho người", "Agent", [NF, SI]),
+ ("AI-2", "Chọn nguồn dữ liệu, tách khỏi dữ liệu train (chống leakage)", ALL_T, [NF, ST]),
+ ("AI-2", "Liệt kê slice quan trọng, đủ mẫu cho từng slice", ALL_T, [NF, SI]),
+ ("AI-2", "Thêm nhóm ca khó / ca lỗi đã biết (Bug, Incident: thêm ca vừa gặp)", ALL_T, [NF, SI, BUG, INC]),
+ ("AI-2", "Đặt version eval set & quy trình cập nhật", ALL_T, [NF, SI, BUG, INC]),
+ ("AI-2", "Nhãn relevance: từ hành vi hoặc rater theo guideline", "Ranking", [NF]),
+ ("AI-2", "Nhãn thật (ground truth) & xử lý lớp hiếm (class imbalance)", "Prediction", [NF]),
+ ("AI-2", "Rubric + LLM-judge đã so với người chấm (≥ 50 mẫu)", "Generation, Agent", [NF, SI]),
+ ("AI-2", "30–100 golden task nhiều bước, có ca tool lỗi & prompt injection", "Agent", [NF]),
+ ("AI-S", "Điền 5 khâu, mỗi khâu 1 metric (Bug: chỉ ra khâu gây lỗi)", ALL_T, [NF, SI, BUG, ST]),
+ ("AI-S", "Ngân sách latency / chi phí theo khâu", ALL_T, [NF, SI, ST]),
+ ("AI-S", "Fallback khi model lỗi + version model / prompt / index / eval set", ALL_T, [NF, SI]),
+ ("AI-S", "Memory: lưu gì, bao lâu, user xoá thế nào", ALL_T, [NF, SI]),
+ ("AI-S", "Candidate generation + re-rank & luật kinh doanh", "Ranking", [NF, SI]),
+ ("AI-S", "Feature pipeline, chống training-serving skew", "Prediction", [NF, SI]),
+ ("AI-S", "Context / RAG: nguồn, giới hạn token, trích dẫn", "Generation, Agent", [NF, SI]),
+ ("AI-S", "Harness: số bước tối đa, điều kiện dừng; danh sách tool & quyền", "Agent", [NF, SI]),
+ ("AI-3", "Chạy baseline đơn giản trên cùng eval set version", ALL_T, [NF, SI, BUG, INC]),
+ ("AI-3", "So metric chính với ngưỡng AI-1; đọc theo slice & theo khâu", ALL_T, [NF, SI, BUG, INC]),
+ ("AI-3", "Ca khó / ca lỗi đều pass, không regression", ALL_T, [NF, SI, BUG, INC]),
+ ("AI-3", "Ghi 1 dòng Eval Log", ALL_T, [NF, SI, BUG, INC]),
+ ("AI-3", "Precision / Recall tại ngưỡng & calibration", "Prediction", [NF, SI, BUG]),
+ ("AI-3", "Tỉ lệ sai sự thật / hallucination", "Generation, Agent", [NF, SI, BUG]),
+ ("AI-3", "Tỉ lệ chọn tool đúng, số bước trung bình, chi phí / task", "Agent", [NF, SI, BUG]),
+ ("AI-4", "Liệt kê rủi ro theo khâu AI-S, biện pháp vào RAID (Bug: chỉ khi output có hại / lộ dữ liệu)", ALL_T, [NF, SI, BUG, ST]),
+ ("AI-4", "Shadow → canary → A/B, điều kiện dừng bằng số", ALL_T, [NF, SI]),
+ ("AI-4", "Kill switch đã thử + fallback (Incident: dùng ngay)", ALL_T, [NF, SI, INC]),
+ ("AI-4", "Sign-off Risk / Legal / Security", ALL_T, [NF, SI]),
+ ("AI-4", "Popularity bias / filter bubble, nội dung nhạy cảm", "Ranking", [NF]),
+ ("AI-4", "Bias giữa nhóm user; giải thích được quyết định", "Prediction", [NF, SI]),
+ ("AI-4", "Nội dung có hại, sai sự thật, bản quyền; lọc output", "Generation", [NF, SI]),
+ ("AI-4", "Prompt injection, quyền tool tối thiểu, người duyệt hành động không đảo ngược", "Agent", [NF, SI]),
+ ("AI-4", "Mức tự chủ ≠ 'Gợi ý': giám sát tự động, giới hạn hành động, rollback", "TỰ ĐỘNG", [NF, SI]),
+]
+
+GLOSSARY_AI += [
+ ("Ranking (loại AI)", "AI tạo ra danh sách xếp thứ tự – RecSys, Search, feed."),
+ ("Prediction (loại AI)", "AI tạo ra 1 nhãn hoặc 1 con số cho mỗi input – fraud, churn, forecast, OCR."),
+ ("Generation (loại AI)", "AI tạo ra nội dung mới – trả lời, tóm tắt, viết copy."),
+ ("Agent (loại AI)", "AI thực hiện chuỗi hành động nhiều bước, gọi tool, thay đổi trạng thái hệ thống."),
+ ("Mức tự chủ", "AI chỉ gợi ý (người quyết), tự động 1 bước, hay tự động nhiều bước."),
+ ("Precision", "Trong những gì AI nói là 'đúng / có', bao nhiêu % thật sự đúng."),
+ ("Recall", "Trong tất cả trường hợp thật sự 'đúng / có', AI bắt được bao nhiêu %."),
+ ("AUC", "Điểm 0.5–1 đo model tách 2 lớp tốt cỡ nào, không phụ thuộc ngưỡng."),
+ ("MAE", "Mean Absolute Error – sai số tuyệt đối trung bình của dự đoán số."),
+ ("Calibration", "Xác suất model đưa ra khớp với thực tế (nói 80% thì đúng ~80%)."),
+ ("Class imbalance", "Một lớp rất hiếm so với lớp còn lại (vd fraud) – cần đo riêng lớp hiếm."),
+ ("Ground truth", "Nhãn đúng thật sự, dùng để chấm model."),
+]
+for _s in STAGE["steps"]:
+    if _s["id"] == "AI-1":
+        _map = {"Trường 2": "Trường 3", "Trường 3": "Trường 4", "Trường 4, 5": "Trường 5, 6", "Trường 6, 7": "Trường 7, 8"}
+        _s["rubric"] = [(c, _map.get(k, k), a, b, g) for c, k, a, b, g in _s["rubric"]]

@@ -30,7 +30,7 @@ def make(t):
     ws.row_dimensions[2].height = 28
     info = [("Dùng khi", t["when"]), ("Timeline", t["timeline"]), ("Xong khi", t["final"]),
             ("Tên việc", ""), ("PO", ""), ("Ngày bắt đầu", ""), ("Đụng tiền / dữ liệu cá nhân / khuyến mãi?", ""),
-            ("Có dùng AI / ML không? (RecSys, Search, LLM Agent…)", ""), ("Link AI Companion (nếu có AI)", "")]
+            ("Có dùng AI / ML không? (Ranking, Prediction, Generation, Agent)", ""), ("Link AI Companion (nếu có AI)", "")]
     r = 4
     for a, b in info:
         put(ws, r, 1, a, Font(name=F, size=10, bold=True), HEAD, 3)

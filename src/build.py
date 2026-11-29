@@ -96,10 +96,10 @@ def step_sheet(wb, stage, s):
 
     if s.get("lookup"):
         r = section(ws, r, "BẢNG TRA CỨU THEO LOẠI AI – khái niệm chung ứng với gì trong sản phẩm của bạn")
-        r = header(ws, r, [(1, 2, "Khái niệm"), (3, 3, "RecSys"), (4, 4, "Search"), (5, 8, "LLM Agent")])
+        r = header(ws, r, [(1, 2, "Khái niệm"), (3, 3, "Ranking"), (4, 4, "Prediction"), (5, 5, "Generation"), (6, 8, "Agent")])
         for row in s["lookup"]:
-            h = max(est(x, 32) for x in row)
-            put(ws, r, 1, 2, row[0], Font(name=F, size=10, bold=True)); put(ws, r, 3, 3, row[1]); put(ws, r, 4, 4, row[2]); put(ws, r, 5, 8, row[3], None, None, h); r += 1
+            h = max(est(x, 30) for x in row)
+            put(ws, r, 1, 2, row[0], Font(name=F, size=10, bold=True)); put(ws, r, 3, 3, row[1]); put(ws, r, 4, 4, row[2]); put(ws, r, 5, 5, row[3]); put(ws, r, 6, 8, row[4], None, None, h); r += 1
         r += 1
     r = section(ws, r, "A. TEMPLATE OUTPUT")
     vert, groups = extras.layout(s)

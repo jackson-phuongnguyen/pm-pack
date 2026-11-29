@@ -21,11 +21,11 @@ _Ví dụ:_ Eval set v1: 25.000 lượt gợi ý của 5.000 user (2 tuần gầ
 
 ## Bảng tra cứu theo loại AI
 
-| Khái niệm | RecSys | Search | LLM Agent |
-|---|---|---|---|
-| **Eval set** | Interaction lịch sử, tách holdout theo thời gian | Bộ query–kết quả có nhãn relevance | Bộ golden task + rubric |
-| **Ai / cái gì chấm** | Hành vi user (click, học xong, convert) | Rater theo guideline relevance | Người chấm theo rubric + LLM-judge đã hiệu chỉnh |
-| **Ca khó điển hình** | User mới (cold start), item mới, user ít tương tác | Query hiếm (tail), zero-result, query mơ hồ | Task nhiều bước, tool lỗi, input có prompt injection |
+| Khái niệm | Ranking | Prediction | Generation | Agent |
+|---|---|---|---|---|
+| **Eval set** | Interaction lịch sử tách theo thời gian; query–kết quả có nhãn relevance | Mẫu có nhãn thật (ground truth), tách theo thời gian | Bộ input thật + output tham chiếu hoặc rubric | Bộ golden task nhiều bước + rubric |
+| **Ai / cái gì chấm** | Hành vi user hoặc rater theo guideline | Nhãn thật (kết quả xảy ra sau đó) | Người chấm theo rubric + LLM-judge đã hiệu chỉnh | Người chấm theo rubric + kiểm tự động trạng thái cuối |
+| **Ca khó điển hình** | User / item mới (cold start), query hiếm, zero-result | Lớp hiếm (class imbalance), ca sát ngưỡng | Câu hỏi ngoài phạm vi, cần trích nguồn, dễ hallucination | Task nhiều bước, tool lỗi, input có prompt injection |
 
 <details><summary><b>Thuật ngữ trong step này</b></summary>
 

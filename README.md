@@ -45,7 +45,7 @@ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt bu
 
 ### Có AI / ML? → AI Companion
 
-File đi kèm mọi việc có AI (RecSys, Search, LLM Agent…), owner DS / ML lead, sống lâu hơn feature: [`templates/ai-companion`](templates/ai-companion.md) · hướng dẫn [`playbook/ai/`](playbook/ai/README.md).
+File đi kèm mọi việc có AI – 4 loại theo output cuối: Ranking (RecSys, Search) · Prediction · Generation · Agent – tab đầu chọn Loại AI + Loại việc + Mức tự chủ là ra checklist, owner DS / ML lead, sống lâu hơn feature: [`templates/ai-companion`](templates/ai-companion.md) · hướng dẫn [`playbook/ai/`](playbook/ai/README.md).
 
 | Tab | Câu hỏi |
 |---|---|

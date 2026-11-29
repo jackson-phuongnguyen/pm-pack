@@ -21,7 +21,7 @@ Repo này là playbook phát triển sản phẩm cho Product Owner (PO), chia 3
 
 Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt buộc step 4.5 Risk & Compliance Review.
 
-**Có AI / ML (RecSys, Search, LLM Agent…)** → kèm **AI Companion** (`templates/ai-companion.md`, hướng dẫn `playbook/ai/`): 5 tab AI-1 Objective & Metric · AI-2 Eval Set · AI-S System Design · AI-3 Offline Gate · AI-4 Risk & Safe Launch + Eval Log. Các dòng 🤖 trong template chính là **cổng** – phải ĐẠT trong AI Companion mới đi tiếp. Mức áp dụng theo loại việc: xem `playbook/ai/README.md`. Lỗi AI: tụt so với lần đã ĐẠT cổng → Bug; chưa bao giờ đạt → Small Improvement / New Feature; có hại / lộ dữ liệu / tụt diện rộng ngay lúc này → Incident.
+**Có AI / ML** – 4 loại theo output cuối user nhận: **Ranking** (RecSys, Search) · **Prediction** (fraud, churn, forecast, OCR) · **Generation** (trả lời, tóm tắt) · **Agent** (hành động nhiều bước, gọi tool) → kèm **AI Companion** (`templates/ai-companion.md`, hướng dẫn `playbook/ai/`): 5 tab AI-1 Objective & Metric · AI-2 Eval Set · AI-S System Design · AI-3 Offline Gate · AI-4 Risk & Safe Launch + Eval Log. Các dòng 🤖 trong template chính là **cổng** – phải ĐẠT trong AI Companion mới đi tiếp. Mức áp dụng theo loại việc: xem `playbook/ai/README.md`. Lỗi AI: tụt so với lần đã ĐẠT cổng → Bug; chưa bao giờ đạt → Small Improvement / New Feature; có hại / lộ dữ liệu / tụt diện rộng ngay lúc này → Incident.
 
 ## Cấu trúc repo
 

@@ -45,16 +45,19 @@ cadence_html = f"""<section id="cadence"><div class="sh"><div class="cn big">⟳
 <p class="muted">Operating Cadence: Loops · Informed matrix · Source Config · L1–L5 (input, prompt, output template, informed). Operation Log: mỗi loop 1 tab, mỗi lần chạy 1 dòng có ngày cập nhật.</p><h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
 import ai as AI
 shutil.copy("out/templates/ai-companion.xlsx", "../templates/ai-companion.xlsx")
-pipe_rows = "".join(f"<tr><td><b>{E(k)}</b></td><td>{E(q)}</td><td>{E(a)}</td><td>{E(b)}</td><td>{E(c)}</td></tr>" for k, q, a, b, c in AI.PIPELINE)
+pipe_rows = "".join(f"<tr><td><b>{E(k)}</b></td><td>{E(q)}</td><td>{E(a)}</td><td>{E(b)}</td><td>{E(c)}</td><td>{E(d)}</td></tr>" for k, q, a, b, c, d in AI.PIPELINE)
+cls_rows = "".join(f"<tr><td><b>{E(a)}</b></td><td>{E(b)}</td><td>{E(c)}</td><td>{E(d)}</td></tr>" for a, b, c, d in AI.CLASSIFY)
 cross_rows = "".join(f"<li><b>{E(k)}:</b> {E(d)}</li>" for k, d in AI.CROSS)
 WT = ["New Feature", "Small Improvement", "Bug", "Strategy", "Incident"]
 apply_rows = "".join("<tr><td><b>" + E(x["id"] + " " + x["name"]) + "</b></td>" + "".join(f"<td>{E(AI.APPLY[x['id']][w])}</td>" for w in WT) + "</tr>" for x in AI.STAGE["steps"])
 ai_html = f"""<section id="ai"><div class="sh"><div class="cn big">🤖</div><div><h2>AI Companion</h2>
-<p>Đi kèm mọi việc có AI / ML (RecSys, Search, LLM Agent…). Owner: DS / ML lead. File riêng, sống lâu hơn feature: giữ eval set và Eval Log. Template chính có các dòng 🤖 là <b>cổng</b> – phải ĐẠT trong AI Companion mới đi tiếp.</p>
+<p>Đi kèm mọi việc có AI / ML (Ranking, Prediction, Generation, Agent). Tab đầu: chọn Loại AI + Loại việc + Mức tự chủ → ra checklist. Owner: DS / ML lead. File riêng, sống lâu hơn feature: giữ eval set và Eval Log. Template chính có các dòng 🤖 là <b>cổng</b> – phải ĐẠT trong AI Companion mới đi tiếp.</p>
 <a class="btn" href="{RAW}templates/ai-companion.xlsx">⬇ AI Companion (.xlsx)</a> <a class="btn ghost" href="{BLOB}templates/ai-companion.md">Checklist .md</a> <a class="btn ghost" href="{BLOB}playbook/ai/README.md">Đọc tổng quan</a></div></div>
 <h3>4 câu hỏi của mọi sản phẩm AI</h3><ol><li><b>Output tốt là gì?</b> → AI-1</li><li><b>Đo được trước khi ra mắt không?</b> → AI-2, AI-3</li><li><b>Ngoài đời có tốt thật không?</b> → AI-4 + A/B</li><li><b>Giữ được chất lượng không?</b> → Daily Pulse, Weekly Review</li></ol>
-<h3>Khung 5 khâu</h3><p class="muted">RecSys & Search: pipeline cố định 1 lượt · Agent: vòng lặp, model tự quyết bước tiếp theo.</p>
-<div class="tw"><table><thead><tr><th>Khâu</th><th>Câu hỏi</th><th>RecSys</th><th>Search</th><th>LLM Agent</th></tr></thead><tbody>{pipe_rows}</tbody></table></div>
+<h3>4 loại AI (MECE – theo output cuối user nhận)</h3><div class="tw"><table><thead><tr><th>Loại</th><th>Output</th><th>Ví dụ</th><th>Offline metric</th></tr></thead><tbody>{cls_rows}</tbody></table></div>
+<p class="muted">{E(AI.CLASSIFY_RULE)} Trục phụ – mức tự chủ: {E(' → '.join(AI.AUTONOMY))}.</p>
+<h3>Khung 5 khâu</h3><p class="muted">Ranking, Prediction, phần lớn Generation: pipeline cố định 1 lượt · Agent: vòng lặp, model tự quyết bước tiếp theo.</p>
+<div class="tw"><table><thead><tr><th>Khâu</th><th>Câu hỏi</th><th>Ranking</th><th>Prediction</th><th>Generation</th><th>Agent</th></tr></thead><tbody>{pipe_rows}</tbody></table></div>
 <p><b>Phần xuyên suốt</b></p><ul>{cross_rows}</ul>
 <h3>Áp dụng theo loại việc</h3><div class="tw"><table><thead><tr><th>Tab</th>{''.join('<th>' + E(w) + '</th>' for w in WT)}</tr></thead><tbody>{apply_rows}</tbody></table></div>
 <p class="warn">Lỗi AI: tụt so với lần đã ĐẠT cổng → Bug · chưa bao giờ đạt → Small Improvement / New Feature · có hại / lộ dữ liệu / tụt diện rộng ngay lúc này → Incident.</p>

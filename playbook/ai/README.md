@@ -1,6 +1,6 @@
 # AI Companion – đọc trước khi bắt đầu
 
-Đi kèm **mọi việc có AI / ML** (RecSys, Search, LLM Agent, …). Owner: DS / ML lead. File sống lâu hơn feature: giữ eval set và Eval Log; nhiều feature dùng chung 1 model thì dùng chung 1 AI Companion.
+Đi kèm **mọi việc có AI / ML** (Ranking, Prediction, Generation, Agent). Owner: DS / ML lead. File sống lâu hơn feature: giữ eval set và Eval Log; nhiều feature dùng chung 1 model thì dùng chung 1 AI Companion.
 
 ## 4 câu hỏi của mọi sản phẩm AI (làm theo thứ tự)
 
@@ -11,21 +11,34 @@
 
 Thiết kế hệ thống (harness, data, memory, context, ngân sách, fallback): [AI-S](ai-s-ai-system-design.md)
 
+## 4 loại AI (MECE – theo output cuối user nhận)
+
+| Loại | Output | Ví dụ | Offline metric tiêu biểu |
+|---|---|---|---|
+| **Ranking** | Danh sách được xếp thứ tự | RecSys (không query), Search (có query), feed, gợi ý sản phẩm | Recall@K, NDCG, MRR |
+| **Prediction** | Một nhãn hoặc một con số cho mỗi input | Fraud, churn, credit score, phân loại intent, forecasting, OCR / trích xuất | Precision / Recall, AUC, MAE |
+| **Generation** | Nội dung mới (text, ảnh, audio) | Chatbot trả lời, tóm tắt, viết copy, câu trả lời RAG | Điểm rubric (người / LLM-judge), tỉ lệ đúng sự thật |
+| **Agent** | Chuỗi hành động nhiều bước, gọi tool, thay đổi trạng thái hệ thống | Trợ lý thực hiện task, agentic workflow | Task success, pass@k, tỉ lệ chọn tool đúng |
+
+Chọn theo output CUỐI user nhận được → mỗi sản phẩm đúng 1 loại chính. Sản phẩm ghép (vd agentic search = Ranking + Generation + Agent): loại chính = output cuối; loại của từng khâu ghi ở AI-S và đo theo metric của loại đó.
+
+**Mức tự chủ** (trục phụ): Gợi ý – người quyết → Tự động 1 bước → Tự động nhiều bước. Tự chủ càng cao, AI-4 càng phải chặt.
+
 ## Khung 5 khâu
 
-Mọi hệ thống AI đều đi qua 5 khâu. RecSys & Search chạy **pipeline cố định 1 lượt**; Agent **lặp nhiều vòng** và để model tự quyết bước tiếp theo.
+Mọi hệ thống AI đều đi qua 5 khâu. Ranking, Prediction (và phần lớn Generation) chạy **pipeline cố định 1 lượt**; Agent **lặp nhiều vòng** và để model tự quyết bước tiếp theo.
 
-| Khâu | Câu hỏi | RecSys | Search | LLM Agent |
-|---|---|---|---|---|
-| **1. Understand** | Hiểu input / bối cảnh thế nào? | User & context features (lịch sử, thời gian, thiết bị) | Query understanding: intent, sửa chính tả, đồng nghĩa | Hiểu task, lập plan, ghép context |
-| **2. Retrieve** | Lấy ứng viên từ đâu? | Candidate generation | Retrieval từ index (keyword / vector) | RAG, đọc memory, chọn tool |
-| **3. Infer** | Model chấm / sinh ra cái gì? | Scoring / ranking | Ranking | LLM suy luận, sinh output |
-| **4. Act / Present** | Trả gì cho user / hệ thống? | Slot hiển thị, re-rank theo luật kinh doanh | Trang kết quả, answer box | Gọi tool, thực hiện hành động, trả lời |
-| **5. Learn** | Học lại từ đâu? | Click, convert, dwell → retrain | Click, reformulation, nhãn rater | Trace, feedback, ghi memory → cập nhật eval set |
+| Khâu | Câu hỏi | Ranking | Prediction | Generation | Agent |
+|---|---|---|---|---|---|
+| **1. Understand** | Hiểu input / bối cảnh thế nào? | Query / user understanding, context features | Tạo feature từ input (giao dịch, hồ sơ) | Hiểu yêu cầu, chọn hướng trả lời | Hiểu task, lập plan, ghép context |
+| **2. Retrieve** | Lấy ứng viên / thông tin từ đâu? | Candidate generation / retrieval từ index | Thường không có; hoặc lấy lịch sử liên quan | RAG: lấy tài liệu liên quan | RAG, đọc memory, chọn tool |
+| **3. Infer** | Model chấm / sinh ra cái gì? | Scoring / ranking | Dự đoán nhãn / số | LLM sinh nội dung | LLM suy luận, quyết định bước tiếp |
+| **4. Act / Present** | Trả gì cho user / hệ thống? | Danh sách hiển thị, re-rank theo luật | Áp ngưỡng → hành động (chặn, duyệt, cảnh báo) | Hiển thị nội dung, lọc output | Gọi tool, thực hiện hành động, trả lời |
+| **5. Learn** | Học lại từ đâu? | Click, convert → retrain | Nhãn thật về sau → retrain | Feedback, user sửa lại → cập nhật eval / prompt | Trace, feedback, ghi memory → cập nhật eval set |
 
 **Phần xuyên suốt**
 
-- **Orchestration / harness:** Pipeline cố định 1 lượt (RecSys, Search) hay vòng lặp agent: số bước tối đa, điều kiện dừng, khi nào chuyển cho người
+- **Orchestration / harness:** Pipeline cố định 1 lượt (Ranking, Prediction, phần lớn Generation) hay vòng lặp agent: số bước tối đa, điều kiện dừng, khi nào chuyển cho người
 - **Data & state:** Schema input, feature, document, trạng thái task; định dạng log / trace
 - **Memory / persistence:** Lưu gì về user / phiên, bao lâu, ai xoá được (lịch sử, embedding, memory của agent)
 - **Context budget:** Mỗi request đưa vào những gì, giới hạn ra sao (feature, số candidate, token) và ưu tiên gì khi vượt

@@ -21,10 +21,10 @@ _Ví dụ:_ 5 rủi ro AI, 5 đã có biện pháp. Ra mắt: shadow 3 ngày →
 
 ## Bảng tra cứu theo loại AI
 
-| Khái niệm | RecSys | Search | LLM Agent |
-|---|---|---|---|
-| **Rủi ro đặc trưng** | Filter bubble, popularity bias, gợi ý nội dung nhạy cảm | Kết quả không phù hợp, thao túng ranking | Prompt injection, hành động sai, lộ dữ liệu qua memory / context |
-| **Ra mắt an toàn** | Shadow → canary → A/B (chạy đủ lâu vượt novelty effect) | Shadow → interleaving → % | Shadow → nhóm nội bộ → %; kill switch theo tool |
+| Khái niệm | Ranking | Prediction | Generation | Agent |
+|---|---|---|---|---|
+| **Rủi ro đặc trưng** | Filter bubble, popularity bias, nội dung nhạy cảm | Bias giữa nhóm user, quyết định khó giải thích, chặn nhầm | Nội dung có hại, sai sự thật, prompt injection qua tài liệu | Prompt injection, hành động sai không đảo ngược, lộ dữ liệu qua memory |
+| **Ra mắt an toàn** | Shadow → canary → A/B (đủ lâu vượt novelty) | Shadow (chỉ chấm, không chặn) → % → A/B | Shadow → nội bộ → %; lọc output | Shadow → nội bộ → %; kill switch theo tool; người duyệt hành động quan trọng |
 
 <details><summary><b>Thuật ngữ trong step này</b></summary>
 
