@@ -40,7 +40,7 @@ work/2026-12-01-lo-trinh-hoc/
 └── ...
 ```
 
-Output mỗi step giữ cấu trúc của file playbook tương ứng: Kết luận ở đầu, bảng Template đã điền (mỗi trường có nguồn), bảng Eval đã tự chấm kèm bằng chứng.
+Output mỗi step dùng **Khung output** ở cuối mục A của file playbook tương ứng: Kết luận ở đầu, Template đã điền (mỗi trường có nguồn), Eval đã tự chấm kèm bằng chứng. Mẫu chuẩn: `work/_example/` (Small Improvement điền đầy đủ). Thuật ngữ: `playbook/GLOSSARY.md` – khi giải thích cho PO mới, dùng đúng định nghĩa ở đây.
 
 ## Quy tắc bắt buộc
 

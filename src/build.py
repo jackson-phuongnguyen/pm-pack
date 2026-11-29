@@ -3,6 +3,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 from res import R
+import extras
 
 F = "Arial"
 DARK = PatternFill("solid", fgColor="1F2937")
@@ -73,23 +74,75 @@ def step_sheet(wb, stage, s):
     put(ws, r, 1, 8, s["q"], Font(name=F, size=12, bold=True), None, 22); r += 1
     r = section(ws, r, "✅ KẾT LUẬN (viết sau cùng, 1–3 câu, có số liệu)")
     put(ws, r, 1, 8, "Format: " + s["concl"], Font(name=F, size=9, italic=True, color="6B7280"), None, est(s["concl"], 150)); r += 1
+    if s["id"] in extras.CONCL_EX:
+        ex = "Ví dụ: " + extras.CONCL_EX[s["id"]]
+        put(ws, r, 1, 8, ex, Font(name=F, size=9, italic=True, color="166534"), None, est(ex, 150)); r += 1
     concl_row = r
     put(ws, r, 1, 8, "", Font(name=F, size=11), FILL, 60); r += 2
 
-    for label, val in [("Why – tránh rủi ro gì", s["why"]), ("Khi nào dùng (trigger)", s["when"]),
-                       ("Input – đọc từ SoT", s["inp"]), ("Output – ghi vào SoT", s["out"])]:
+    info = [("Why – tránh rủi ro gì", s["why"]), ("Khi nào dùng (trigger)", s["when"])]
+    if s["id"] in extras.COLLAB:
+        info.append(("Làm cùng", extras.COLLAB[s["id"]]))
+    info += [("Input – đọc từ SoT", s["inp"] + "  (vị trí thật: operation/source-config.md hoặc sheet Source Config)"), ("Output – ghi vào SoT", s["out"])]
+    terms = extras.terms_in(s)
+    if terms:
+        info.append(("Thuật ngữ trong step này", "\n".join(f"{t}: {d}" for t, d in terms)))
+    for label, val in info:
         put(ws, r, 1, 2, label, Font(name=F, size=10, bold=True), HEAD)
         put(ws, r, 3, 8, val, None, None, est(val, 170)); r += 1
     r += 1
 
     r = section(ws, r, "A. TEMPLATE OUTPUT")
-    r = header(ws, r, [(1, 1, "#"), (2, 2, "Trường"), (3, 3, "Mô tả / format"), (4, 4, "Ví dụ"), (5, 8, "✍️ Điền vào")])
-    for i, (fld, desc, ex) in enumerate(s["tpl"], 1):
-        h = max(est(desc, 36), est(ex, 32), est(fld, 24), 34)
-        put(ws, r, 1, 1, i); put(ws, r, 2, 2, fld, Font(name=F, size=10, bold=True))
-        put(ws, r, 3, 3, desc); put(ws, r, 4, 4, ex, Font(name=F, size=9, italic=True, color="374151"))
-        put(ws, r, 5, 8, "", None, FILL, h); r += 1
-    r += 1
+    vert, groups = extras.layout(s)
+    def _vert(r):
+        if vert:
+            r = header(ws, r, [(1, 1, "#"), (2, 2, "Trường"), (3, 3, "Mô tả / format"), (4, 4, "Ví dụ"), (5, 8, "✍️ Điền vào")])
+            for i in vert:
+                fld, desc, ex = s["tpl"][i]
+                h = max(est(desc, 36), est(ex, 32), est(fld, 24), 34)
+                put(ws, r, 1, 1, i + 1); put(ws, r, 2, 2, fld, Font(name=F, size=10, bold=True))
+                put(ws, r, 3, 3, desc); put(ws, r, 4, 4, ex, Font(name=F, size=9, italic=True, color="374151"))
+                put(ws, r, 5, 8, "", None, FILL, h); r += 1
+            r += 1
+        return r
+    def _groups(r):
+        for g in groups:
+            put(ws, r, 1, 8, "Bảng – mỗi dòng 1 mục (thêm dòng nếu cần)", Font(name=F, size=9, bold=True, color="1E3A8A"), None, 18, box=False); r += 1
+            cols = list(range(2, 2 + len(g)))
+            if len(g) > 1:
+                for c in ("F", "G"):
+                    ws.column_dimensions[c].width = 18
+            if cols and cols[-1] > 8:
+                ws.column_dimensions["I"].width = 22
+            put(ws, r, 1, 1, "#", Font(name=F, size=10, bold=True), HEAD)
+            for c, i in zip(cols, g):
+                put(ws, r, c, c, s["tpl"][i][0], Font(name=F, size=10, bold=True), HEAD)
+            last = cols[-1]
+            if last < 8:
+                put(ws, r, last + 1, 8, "", None, HEAD)
+            r += 1
+            for lab, idx, font in (("Mô tả", 1, Font(name=F, size=9, color="4B5563")), ("Ví dụ", 2, Font(name=F, size=9, italic=True, color="374151"))):
+                put(ws, r, 1, 1, lab, Font(name=F, size=8, color="6B7280"))
+                h = 30
+                for c, i in zip(cols, g):
+                    val = s["tpl"][i][idx]
+                    put(ws, r, c, c, val, font); h = max(h, est(val, 24 if len(g) > 1 else 60))
+                if last < 8:
+                    put(ws, r, last + 1, 8, "")
+                ws.row_dimensions[r].height = h; r += 1
+            for k in range(1, extras.TABLE_ROWS + 1):
+                put(ws, r, 1, 1, k)
+                for c in cols:
+                    put(ws, r, c, c, "", None, FILL)
+                if last < 8:
+                    put(ws, r, last + 1, 8, "")
+                ws.row_dimensions[r].height = 30; r += 1
+            r += 1
+        return r
+    if groups and groups[0][0] == 0:
+        r = _groups(r); r = _vert(r)
+    else:
+        r = _vert(r); r = _groups(r)
 
     r = section(ws, r, "B. GUIDE – LÀM TỪNG BƯỚC")
     r = header(ws, r, [(1, 1, "#"), (2, 2, "Bước"), (3, 8, "Cách làm")])
@@ -102,7 +155,7 @@ def step_sheet(wb, stage, s):
     r += 1
 
     r = section(ws, r, "C. EVAL – CHẤM ĐIỂM 1–5 (5 = Great)")
-    put(ws, r, 1, 8, "2 = giữa mức 1 và 3; 4 = giữa mức 3 và 5. PASS khi điểm TB ≥ 3.5 VÀ không tiêu chí nào < 3. Mỗi điểm phải kèm bằng chứng (trỏ tới ô / nguồn).",
+    put(ws, r, 1, 8, "2 = giữa mức 1 và 3; 4 = giữa mức 3 và 5. PASS khi điểm TB ≥ 3.5 VÀ không tiêu chí nào < 3. Bằng chứng phải nằm ngay trong output: trỏ tới ô / link / ảnh chụp, hoặc ghi rõ người + ngày.",
         Font(name=F, size=9, italic=True, color="6B7280"), None, 28); r += 1
     r = header(ws, r, [(1, 1, "#"), (2, 2, "Tiêu chí (cách kiểm)"), (3, 3, "1 – Yếu"), (4, 4, "3 – Đạt"), (5, 5, "5 – Great"),
                        (6, 6, "Tự chấm"), (7, 7, "Reviewer"), (8, 8, "Bằng chứng")])
@@ -146,7 +199,9 @@ def step_sheet(wb, stage, s):
         put(ws, r, 7, 8, typ, None, None, max(est(name, 24), est(learn, 70), est(url, 44))); r += 1
     r += 1
 
-    r = section(ws, r, "E. AGENT MODE – để AI agent tự làm & tự kiểm")
+    r = section(ws, r, "E. AGENT MODE – dành cho AI agent (đã thu gọn, bấm dấu + bên trái để mở)")
+    ws.sheet_properties.outlinePr.summaryBelow = False
+    agent_start = r
     agent = [
         f"Đọc input từ SoT: {s['inp']}. Chỉ dùng dữ liệu có nguồn; thiếu data thì ghi \"N/A – cần <data> từ <nguồn>\", không tự ước đoán số.",
         "Làm lần lượt các bước ở mục B; ghi kết quả vào cột \"Điền vào\" của mục A (mỗi trường ghi rõ nguồn).",
@@ -157,7 +212,9 @@ def step_sheet(wb, stage, s):
         f"Hoàn tất: ghi output vào SoT ({s['out']}) và cập nhật dòng tương ứng ở tab 0-Summary.",
     ]
     for i, a in enumerate(agent, 1):
-        put(ws, r, 1, 1, i); put(ws, r, 2, 8, a, None, None, est(a, 200)); r += 1
+        put(ws, r, 1, 1, i); put(ws, r, 2, 8, a, None, None, est(a, 200))
+        ws.row_dimensions[r].outlineLevel = 1; ws.row_dimensions[r].hidden = True
+        r += 1
     ws.freeze_panes = "A4"
     return dict(tab=s["tab"], id=s["id"], name=s["name"], q=s["q"], concl=f"A{concl_row}",
                 self=f"F{rows['AVERAGE']}", rev=f"G{rows['AVERAGE']}", res=f"G{res_row}")
@@ -243,8 +300,23 @@ def build(modname, out):
     refs = [step_sheet(wb, st, s) for s in st["steps"]]
     readme(wb, st, refs)
     summary(wb, st, refs)
+    glossary_sheet(wb)
     wb.save(out)
     print(out, len(wb.sheetnames), "sheets")
+
+
+
+def glossary_sheet(wb):
+    ws = wb.create_sheet("Glossary")
+    ws.sheet_view.showGridLines = False
+    ws.column_dimensions["A"].width = 18; ws.column_dimensions["B"].width = 110
+    put(ws, 1, 1, 2, "GLOSSARY – thuật ngữ dùng trong playbook", Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 26)
+    r = 3
+    put(ws, r, 1, 1, "Thuật ngữ", Font(name=F, size=10, bold=True), HEAD); put(ws, r, 2, 2, "Nghĩa", Font(name=F, size=10, bold=True), HEAD)
+    for t, d in sorted(extras.GLOSSARY, key=lambda x: x[0].lower()):
+        r += 1
+        put(ws, r, 1, 1, t, Font(name=F, size=10, bold=True)); put(ws, r, 2, 2, d, None, None, est(d, 120))
+    ws.freeze_panes = "A4"
 
 
 if __name__ == "__main__":

@@ -82,3 +82,7 @@ _Cách làm việc và giao tiếp – chia theo từng stakeholder và use case
 - [7.8 Partner / BU khác](7-engage/7.8-partner-bu-khac.md) – Làm việc với partner và các BU khác thế nào để align và đúng cam kết?
 - [7.9 Prospect (user tiềm năng)](7-engage/7.9-prospect-user-tiem-nang.md) – Tiếp cận và học từ user tiềm năng (chưa dùng sản phẩm) thế nào?
 - [7.10 Customer (user hiện tại)](7-engage/7.10-customer-user-hien-tai.md) – Giữ liên lạc thường xuyên với user hiện tại thế nào để luôn có insight mới?
+
+---
+
+Thuật ngữ: [GLOSSARY.md](GLOSSARY.md) · Việc mẫu đã điền đầy đủ: [`work/_example/`](../work/_example/README.md)

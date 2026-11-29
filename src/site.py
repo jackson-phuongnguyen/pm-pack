@@ -1,5 +1,6 @@
 import html, importlib, os, shutil, re
 from res import R
+import extras
 
 E = html.escape
 stages = [importlib.import_module(f"stage{i}").STAGE for i in range(1, 8)]
@@ -93,13 +94,15 @@ def step_html(st, s):
 <summary><span class="sid">{E(s['id'])}</span><span class="sname">{E(s['name'])}</span><span class="sq">{E(s['q'])}</span></summary>
 <div class="body">
 <p class="muted"><a href="{BLOB}{gen_md.STEP_PATH[s['id']]}">Mở bản markdown</a> · <a href="{RAW}library/{fslug(st)}">worksheet stage</a></p>
-<div class="concl"><b>Kết luận cần chốt (format):</b> {E(s['concl'])}</div>
+<div class="concl"><b>Kết luận cần chốt (format):</b> {E(s['concl'])}{('<br><span class="muted"><b>Ví dụ:</b> ' + E(extras.CONCL_EX[s['id']]) + '</span>') if s['id'] in extras.CONCL_EX else ''}</div>
 <dl class="meta">
 <dt>Why</dt><dd>{E(s['why'])}</dd>
 <dt>Khi nào dùng</dt><dd>{E(s['when'])}</dd>
 <dt>Input (SoT)</dt><dd>{E(s['inp'])}</dd>
 <dt>Output (SoT)</dt><dd>{E(s['out'])}</dd>
 <dt>Timebox</dt><dd>{E(s['timebox'])}</dd>
+<dt>Làm cùng</dt><dd>{E(extras.COLLAB.get(s['id'], '–'))}</dd>
+<dt>Thuật ngữ</dt><dd>{' · '.join('<abbr title="' + E(d) + '">' + E(t) + '</abbr>' for t, d in extras.terms_in(s)) or '–'}</dd>
 </dl>
 <h4>A. Template output</h4>{tpl}
 <h4>B. Guide – làm từng bước</h4><ol>{guide}</ol>
@@ -111,6 +114,7 @@ def step_html(st, s):
 </div></details>"""
 
 
+gloss_html = "<section id='glossary'><h2>Glossary</h2><p class='muted'>Rê chuột lên thuật ngữ trong từng step để xem nghĩa.</p><div class='tw'><table><thead><tr><th>Thuật ngữ</th><th>Nghĩa</th></tr></thead><tbody>" + "".join(f"<tr><td><b>{E(t)}</b></td><td>{E(d)}</td></tr>" for t, d in sorted(extras.GLOSSARY, key=lambda x: x[0].lower())) + "</tbody></table></div></section>"
 nav = "".join(f'<a href="#stage{st["num"]}">{st["num"]}. {E(st["name"])}</a>' for st in stages)
 cards = ""
 for st in stages:
@@ -149,7 +153,7 @@ main{{padding:24px}}h2{{margin:0;font-size:24px}}h3{{margin-top:32px}}h4{{margin
 .cn{{flex:none;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}}.cn.big{{width:52px;height:52px;font-size:22px}}
 .how{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}}.box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}}
 section{{margin-top:56px;scroll-margin-top:56px}}.sh{{display:flex;gap:16px;margin-bottom:16px}}.sh p{{margin:4px 0}}
-.stageq{{font-weight:600}}.ghost{{background:#fff!important;color:var(--acc)!important;border:1px solid var(--acc)}}pre{{background:#111827;color:#e5e7eb;padding:14px 18px;border-radius:10px;overflow-x:auto}}code{{font-family:ui-monospace,Menlo,monospace;font-size:13px}}.btn+.btn{{margin-left:6px}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
+.stageq{{font-weight:600}}.ghost{{background:#fff!important;color:var(--acc)!important;border:1px solid var(--acc)}}pre{{background:#111827;color:#e5e7eb;padding:14px 18px;border-radius:10px;overflow-x:auto}}code{{font-family:ui-monospace,Menlo,monospace;font-size:13px}}abbr{{text-decoration:underline dotted;cursor:help}}.btn+.btn{{margin-left:6px}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
 details.step{{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;scroll-margin-top:56px}}
 summary{{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:52px 260px 1fr;gap:10px;align-items:baseline;list-style:none}}summary::-webkit-details-marker{{display:none}}
 .sid{{font-weight:700;color:var(--acc)}}.sname{{font-weight:600}}.sq{{color:var(--mut)}}
@@ -165,7 +169,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <header><div class="in"><h1>PM Pack</h1><p style="font-size:18px;color:#fff;margin-top:-4px">Product Development Playbook</p>
 <p>3 tầng: Strategy · Development · Operation. 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#start">3 tầng</a><a href="#claude">Dùng với Claude</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#library">Thư viện</a>{nav}</div></nav>
+<nav><div class="in"><a href="#start">3 tầng</a><a href="#claude">Dùng với Claude</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#glossary">Glossary</a><a href="#library">Thư viện</a>{nav}</div></nav>
 <main>
 {layers_html}
 {claude_html}
@@ -173,7 +177,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <div class="how">
 <div class="box"><b>Junior PO</b><ol>
 <li>Chọn tầng &amp; template ở bảng "Chọn đúng chỗ". Mỗi việc copy 1 template.</li>
-<li>Đọc Guide và Resources nếu chưa quen phương pháp.</li>
+<li>Mới làm lần đầu: xem <a href='{TREE}work/_example'>việc mẫu đã điền đầy đủ</a> trước. Gặp thuật ngữ lạ: xem <a href='#glossary'>Glossary</a>.</li>
 <li>Làm theo sheet Checklist; mỗi dòng mở tab step, điền Template (ô vàng), mỗi số có nguồn.</li>
 <li>Viết Kết luận 1–3 câu ở đầu tab.</li>
 <li>Tự chấm Eval, gửi reviewer chấm. Chưa PASS thì sửa theo mô tả mức 1/3/5.</li></ol></div>
@@ -189,6 +193,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 </div>
 {cadence_html}
 {sot_html}
+{gloss_html}
 {sections}
 </main><footer>PM Pack · <a href='{REPO}'>GitHub</a> · Worksheet .xlsx import được vào Google Sheets / Excel / Lark Sheets.</footer>
 </body></html>"""

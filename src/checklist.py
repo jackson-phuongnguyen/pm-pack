@@ -25,7 +25,7 @@ FILE = {st["num"]: f'{st["num"]}-' + "-".join(st["name"].lower().replace("&", " 
 
 # Mỗi dòng: (step id hoặc None, việc cần làm (None = câu hỏi của step), done khi (None = format kết luận), kind)
 # kind: "" = bắt buộc, "risk" = bắt buộc nếu đụng tiền / dữ liệu / khuyến mãi, "opt" = tuỳ chọn
-DEV = ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "4.1", "4.4", "4.5", "4.3", "4.2", "5.1", "5.2", "5.6", "4.6", "5.3", "5.4"]
+DEV = ["3.1", "3.2", "3.3", "4.5", "3.4", "4.3", "3.5", "3.6", "4.1", "4.4", "4.2", "5.1", "5.2", "5.6", "4.6", "5.3", "5.4"]
 TYPES = [
  dict(tab="Bug", name="Bug", layer="Development", when="Có thứ đang chạy sai so với spec (không ở mức sự cố).",
       timeline="Vài giờ – vài ngày", final="Bản sửa đã release, QA xác nhận",
@@ -39,9 +39,9 @@ TYPES = [
       rows=[
         ("3.1", "Problem statement rút gọn (2–3 dòng) + metric baseline", None, ""),
         ("3.4", "Design thay đổi: flow, trạng thái lỗi, tracking", "Design đã review với Eng", ""),
+        ("4.5", "Đụng tiền / dữ liệu / khuyến mãi: báo Risk ngay khi có design", None, "risk"),
         ("3.6", "PRD rút gọn: AC + metric + non-goals", "AC kiểm được, Eng đồng ý", ""),
         ("4.4", "Nếu cần chứng minh impact: thiết kế A/B", None, "opt"),
-        ("4.5", "Đụng tiền / dữ liệu / khuyến mãi: review Risk", None, "risk"),
         ("4.2", "QA & nghiệm thu", None, ""),
         ("5.3", "Nếu ảnh hưởng nhiều user: rollout theo %", None, "opt"),
       ]),
