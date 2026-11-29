@@ -23,7 +23,7 @@ layers_html = f"""<section id="start"><h2>3 tầng</h2>
 <div class="grid3">
 <div class="layer"><div class="lh">1 · STRATEGY</div><p>Đánh giá thực trạng, chọn bet, OKR, roadmap. Stage 1–2. Chạy đầu quý hoặc khi đổi chiến lược. Initiative được duyệt → chạy bằng template New Feature.</p>{dl("Strategy")}</div>
 <div class="layer"><div class="lh">2 · DEVELOPMENT</div><p>Từ vấn đề tới launch. Stage 3–5 (Problem & Solution, Testing, GTM). Mỗi việc copy 1 template theo loại.</p>{dl("Bug")} {dl("Small Improvement")} {dl("New Feature")}</div>
-<div class="layer"><div class="lh">3 · OPERATION</div><p>Vòng lặp chạy nền để người & agent luôn informed: metric, incident, feedback, experiment, review, update stakeholder. Stage 6–7 + Source Config (nguồn dữ liệu & quyền kết nối). Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='files/operation/operating-cadence.xlsx' download>⬇ Cadence</a></div>
+<div class="layer"><div class="lh">3 · OPERATION</div><p>5 vòng lặp chạy nền để người & agent luôn informed: Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review. Stage 6–7 + Source Config (nguồn dữ liệu & quyền kết nối). Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='files/operation/operating-cadence.xlsx' download>⬇ Cadence</a></div>
 </div>
 <h3>Chọn đúng chỗ</h3><p class="muted">Trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
 """ + "<div class='tw'><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Tầng</th><th>Dùng</th><th></th></tr></thead><tbody>" + "".join(
