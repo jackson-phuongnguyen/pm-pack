@@ -3,7 +3,7 @@
 Quy trình phát triển sản phẩm 7 stage, 47 step. Mỗi step có: Câu hỏi cần chốt, Template output, Guide từng bước, Eval 1–5, Resources và Agent mode.
 
 - **Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
-- **Bắt đầu từ đây – Template all-in-one theo loại việc** ([`files/templates/`](files/templates/)): Sự cố, Bug, Cải tiến nhỏ, Tính năng mới, Big bet, Nhịp định kỳ. Mỗi file = Checklist + đủ tab step (Template, Guide, Eval, Resources, Agent mode). Mỗi việc copy 1 file.
+- **Bắt đầu từ đây – Template all-in-one theo loại việc** ([`files/templates/`](files/templates/)): Incident, Bug, Small Improvement, New Feature, Big Bet, Recurring Cadence. Mỗi file = Checklist + đủ tab step (Template, Guide, Eval, Resources, Agent mode). Mỗi việc copy 1 file.
 - **Thư viện theo stage** ([`files/`](files/)): 7 worksheet, dùng để tra cứu / đào tạo.
 - **Source of Truth Directory:** [`files/0-source-of-truth-directory.xlsx`](files/0-source-of-truth-directory.xlsx) – template, tự điền link & owner.
 - **Worksheet (.xlsx):** thư mục [`files/`](files/) – import được vào Google Sheets / Excel / Lark Sheets.

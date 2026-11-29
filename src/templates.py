@@ -86,8 +86,8 @@ def make(t):
     return fn, len(refs)
 
 
-SLUG = {"1-Su co": "1-su-co", "2-Bug": "2-bug", "3-Cai tien nho": "3-cai-tien-nho", "4-Tinh nang moi": "4-tinh-nang-moi",
-        "5-Big bet": "5-big-bet", "6-Nhip dinh ky": "6-nhip-dinh-ky"}
+SLUG = {"1-Incident": "1-incident", "2-Bug": "2-bug", "3-Small Improvement": "3-small-improvement",
+        "4-New Feature": "4-new-feature", "5-Big Bet": "5-big-bet", "6-Recurring Cadence": "6-recurring-cadence"}
 if __name__ == "__main__":
     for t in TYPES:
         print(make(t))

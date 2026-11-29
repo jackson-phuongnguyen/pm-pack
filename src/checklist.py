@@ -25,8 +25,8 @@ FILE = {st["num"]: f'{st["num"]}-' + "-".join(st["name"].lower().replace("&", " 
 
 # Mỗi dòng: (step id hoặc None, việc cần làm (None = dùng câu hỏi của step), done khi (None = format kết luận), risk_only)
 TYPES = [
- dict(tab="1-Su co", name="Sự cố", when="Đang ảnh hưởng nhiều user, tiền, hoặc làm sập flow chính NGAY LÚC NÀY.",
-      timeline="Tính bằng giờ", final="Sự cố đã xử lý + postmortem có action",
+ dict(tab="1-Incident", name="Incident", when="Đang ảnh hưởng nhiều user, tiền, hoặc làm sập flow chính NGAY LÚC NÀY.",
+      timeline="Tính bằng giờ", final="Incident đã xử lý + postmortem có action",
       rows=[
         ("6.2", "Xác nhận sự cố, xếp severity, chỉ định incident lead", "Có incident lead + severity trong 15 phút", False),
         ("7.1", "Báo ngay leadership: tình trạng, impact, phương án", "Leadership nhận tin trong 30 phút", False),
@@ -46,7 +46,7 @@ TYPES = [
         ("6.4", "Đóng vòng: báo CS / user đã góp ý", "CS và user đã được báo", False),
         ("4.5", "Nếu liên quan tiền / dữ liệu: báo Risk", "Risk xác nhận", True),
       ]),
- dict(tab="3-Cai tien nho", name="Cải tiến nhỏ", when="Thay đổi làm khác hành vi user, mất ≤ 1 sprint.",
+ dict(tab="3-Small Improvement", name="Small Improvement", when="Thay đổi làm khác hành vi user, mất ≤ 1 sprint.",
       timeline="1–2 sprint", final="Cải tiến đã ra mắt và đã đo được impact",
       rows=[
         ("3.1", "Viết problem statement rút gọn (2–3 dòng) + metric baseline", None, False),
@@ -59,17 +59,17 @@ TYPES = [
         ("6.3", "Đọc kết quả A/B hoặc so trước/sau", None, False),
         ("4.5", "Nếu đụng tiền / dữ liệu / khuyến mãi: review Risk", None, True),
       ]),
- dict(tab="4-Tinh nang moi", name="Tính năng mới", when="Không phải sự cố, bug, cải tiến nhỏ hay big bet. Thường 1–3 tháng.",
+ dict(tab="4-New Feature", name="New Feature", when="Không phải Incident, Bug, Small Improvement hay Big Bet. Thường 1–3 tháng.",
       timeline="1–3 tháng", final="Tính năng ra mắt + post-launch review có quyết định",
       rows=[(sid, None, None, False) for sid in
              ["2.4", "2.5", "2.6", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "2.7",
               "4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.6", "4.6", "5.3", "6.1", "5.4", "6.3", "6.6",
               "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.8"]] + [("4.5", None, None, True), ("7.7", None, None, True)]),
- dict(tab="5-Big bet", name="Big bet", when="Mở segment, mô hình kinh doanh hoặc sản phẩm mới, hoặc mất > 1 quý.",
+ dict(tab="5-Big Bet", name="Big Bet", when="Mở segment, mô hình kinh doanh hoặc sản phẩm mới, hoặc mất > 1 quý.",
       timeline="1–2 quý", final="Quyết định Go/No-go có bằng chứng ở mỗi stage gate",
       rows=[(s["id"], None, None, False) for st in stages for s in st["steps"] if s["id"] not in ("4.5", "7.7")]
            + [("4.5", None, None, True), ("7.7", None, None, True)]),
- dict(tab="6-Nhip dinh ky", name="Nhịp định kỳ", when="Việc lặp lại không gắn với một tính năng cụ thể.",
+ dict(tab="6-Recurring Cadence", name="Recurring Cadence", when="Việc lặp lại không gắn với một tính năng cụ thể.",
       timeline="Daily / Weekly / Sprint / Monthly / Quarterly", final="Nhịp được duy trì đều",
       rows=[
         ("6.1", "[Daily] Xem dashboard, ghi bất thường + action", "Ghi chú trong Product Health", False),
