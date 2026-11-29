@@ -1,3 +1,5 @@
 src/out/
-src/site/
 __pycache__/
+*.pyc
+.DS_Store
+~$*.xlsx

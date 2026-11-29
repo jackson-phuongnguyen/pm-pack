@@ -3,27 +3,31 @@ from res import R
 
 E = html.escape
 stages = [importlib.import_module(f"stage{i}").STAGE for i in range(1, 8)]
-shutil.rmtree("site", ignore_errors=True)
-for d in ("strategy", "development", "operation", "library"):
-    os.makedirs(f"site/files/{d}", exist_ok=True)
+REPO = "https://github.com/jackson-phuongnguyen/pm-pack"
+RAW, BLOB, TREE = REPO + "/raw/main/", REPO + "/blob/main/", REPO + "/tree/main/"
+OUT = "../docs"
+shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+for d in ("templates", "operation", "library"):
+    os.makedirs(f"../{d}", exist_ok=True)
 def fslug(st):
     return f'{st["num"]}-' + re.sub(r"[^a-z0-9]+", "-", st["name"].lower()).strip("-") + ".xlsx"
 for st in stages:
-    shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"site/files/library/{fslug(st)}")
-import sot, checklist, templates, cadence
-cadence.build()
-shutil.copy("out/0-Operating Cadence.xlsx", "site/files/operation/operating-cadence.xlsx")
+    shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"../library/{fslug(st)}")
+import sot, checklist, templates, cadence, gen_md
+cadence.build(); cadence.build_log()
+shutil.copy("out/0-Operating Cadence.xlsx", "../operation/operating-cadence.xlsx")
+shutil.copy("out/operation-log.xlsx", "../operation/operation-log.xlsx")
 TPL = {t["tab"]: t for t in checklist.TYPES}
 for t in checklist.TYPES:
-    shutil.copy(f"out/templates/{t['tab']}.xlsx", f"site/files/{templates.SLUG[t['tab']]}.xlsx")
+    shutil.copy(f"out/templates/{t['tab']}.xlsx", f"../{templates.SLUG[t['tab']]}.xlsx")
 LAYER_STAGE = {"Strategy": [1, 2], "Development": [3, 4, 5], "Operation": [6, 7]}
 def dl(t):
-    return f"<a class='btn sm' href='files/{templates.SLUG[t]}.xlsx' download>⬇ {E(t)}</a>"
+    return f"<a class='btn sm' href='{RAW}{templates.SLUG[t]}.xlsx'>⬇ {E(t)}</a> <a class='btn sm ghost' href='{BLOB}{gen_md.TPL_PATH[t]}'>md</a>"
 layers_html = f"""<section id="start"><h2>3 tầng</h2>
 <div class="grid3">
 <div class="layer"><div class="lh">1 · STRATEGY</div><p>Đánh giá thực trạng, chọn bet, OKR, roadmap. Stage 1–2. Chạy đầu quý hoặc khi đổi chiến lược. Initiative được duyệt → chạy bằng template New Feature.</p>{dl("Strategy")}</div>
 <div class="layer"><div class="lh">2 · DEVELOPMENT</div><p>Từ vấn đề tới launch. Stage 3–5 (Problem & Solution, Testing, GTM). Mỗi việc copy 1 template theo loại.</p>{dl("Bug")} {dl("Small Improvement")} {dl("New Feature")}</div>
-<div class="layer"><div class="lh">3 · OPERATION</div><p>5 vòng lặp chạy nền để người & agent luôn informed: Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review. Stage 6–7 + Source Config (nguồn dữ liệu & quyền kết nối). Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='files/operation/operating-cadence.xlsx' download>⬇ Cadence</a></div>
+<div class="layer"><div class="lh">3 · OPERATION</div><p>5 vòng lặp chạy nền để người & agent luôn informed: Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review. Stage 6–7 + Source Config (nguồn dữ liệu & quyền kết nối). Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='{RAW}operation/operating-cadence.xlsx'>⬇ Cadence</a></div>
 </div>
 <h3>Chọn đúng chỗ</h3><p class="muted">Trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
 """ + "<div class='tw'><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Tầng</th><th>Dùng</th><th></th></tr></thead><tbody>" + "".join(
@@ -31,17 +35,25 @@ layers_html = f"""<section id="start"><h2>3 tầng</h2>
     for i, (q, res, layer, tab) in enumerate(checklist.Q, 1)) + """</tbody></table></div>
 <p class="warn">⚠️ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc thêm Risk &amp; Compliance Review.</p></section>"""
 import loops as LP
-os.makedirs("site/prompts", exist_ok=True)
-shutil.copy("out/operation-log.xlsx", "site/files/operation/operation-log.xlsx")
-for k, L in enumerate(LP.LOOPS, 1):
-    open(f"site/prompts/{k}-{L['key'].lower().replace(' ', '-')}.md", "w").write(f"# Loop {k} · {L['key']}\n\n```text\n{LP.prompt(L)}\n```\n")
-loop_rows = "".join(f"<tr><td><b>{E(L['key'])}</b><br><span class='muted'>{E(L['cadence'])}</span></td><td>{E(L['trigger'])}</td><td>{E(', '.join(L['input']))}</td><td>tab <b>{E(L['tab'])}</b> + {E(cadence.WRITES[L['key']])}</td><td>{E(L['people'])}</td><td>{E(L['channel'])}</td><td>{E(L['gate'])}</td><td><a href='prompts/{k}-{L['key'].lower().replace(' ', '-')}.md'>Prompt</a></td></tr>" for k, L in enumerate(LP.LOOPS, 1))
+loop_rows = "".join(f"<tr><td><b>{E(L['key'])}</b><br><span class='muted'>{E(L['cadence'])}</span></td><td>{E(L['trigger'])}</td><td>{E(', '.join(L['input']))}</td><td>tab <b>{E(L['tab'])}</b> + {E(cadence.WRITES[L['key']])}</td><td>{E(L['people'])}</td><td>{E(L['channel'])}</td><td>{E(L['gate'])}</td><td><a href='{BLOB}operation/prompts/{k}-{gen_md.slug(L['key'])}.md'>Prompt</a></td></tr>" for k, L in enumerate(LP.LOOPS, 1))
 inf_rows = "".join(f"<tr><td><b>{E(a)}</b></td><td>{E(b)}</td><td>{E(c)}</td><td>{E(d)}</td></tr>" for a, b, c, d, _ in cadence.INFORMED)
 cadence_html = f"""<section id="cadence"><div class="sh"><div class="cn big">⟳</div><div><h2>Operating Cadence</h2>
 <p>Không phải quy trình phát triển: đây là hệ thống chạy nền. System / agent gom & soạn; người chỉ can thiệp ở human gate hoặc khi escalate.</p>
-<a class="btn" href="files/operation/operating-cadence.xlsx" download>⬇ Operating Cadence (spec + prompt)</a> <a class="btn" href="files/operation/operation-log.xlsx" download>⬇ Operation Log (output)</a></div></div>
+<a class="btn" href="{RAW}operation/operating-cadence.xlsx">⬇ Operating Cadence (spec + prompt)</a> <a class="btn" href="{RAW}operation/operation-log.xlsx">⬇ Operation Log (output)</a></div></div>
 <div class="tw"><table><thead><tr><th>Loop</th><th>Trigger</th><th>Input</th><th>Output</th><th>Informed people</th><th>Informed channel</th><th>Human gate</th><th></th></tr></thead><tbody>{loop_rows}</tbody></table></div>
 <p class="muted">Operating Cadence: Loops · Informed matrix · Source Config · L1–L5 (input, prompt, output template, informed). Operation Log: mỗi loop 1 tab, mỗi lần chạy 1 dòng có ngày cập nhật.</p><h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
+claude_html = f"""<section id="claude"><div class="sh"><div class="cn big">⌘</div><div><h2>Dùng với Claude</h2>
+<p>Clone repo, mở bằng Claude Code: Claude tự đọc <code>CLAUDE.md</code>, playbook markdown và có sẵn 4 lệnh.</p></div></div>
+<pre><code>git clone {REPO}.git
+cd pm-pack
+claude</code></pre>
+<div class="tw"><table><thead><tr><th>Lệnh</th><th>Làm gì</th></tr></thead><tbody>
+<tr><td><code>/pm-start</code> &lt;mô tả việc&gt;</td><td>Phân loại việc vào đúng tầng / template, tạo thư mục <code>work/&lt;ngày&gt;-&lt;tên&gt;/</code> kèm checklist.</td></tr>
+<tr><td><code>/pm-step</code> &lt;step&gt;</td><td>Làm 1 step: đọc guide, lấy dữ liệu, điền template, viết kết luận, tự chấm eval có bằng chứng, cập nhật checklist.</td></tr>
+<tr><td><code>/pm-review</code> &lt;file output&gt;</td><td>Chấm như reviewer theo rubric 1–5, chỉ ra chỗ cần sửa để PASS.</td></tr>
+<tr><td><code>/pm-loop</code> &lt;tên loop&gt;</td><td>Chạy 1 loop Operation (Daily Pulse, Weekly Review…) theo prompt, ghi vào Operation Log.</td></tr>
+</tbody></table></div>
+<p class="muted">Trước khi chạy loop: điền <a href="{BLOB}operation/source-config.md">operation/source-config.md</a> (tool, link, cách kết nối, quyền agent). Không dùng Claude? Tải template .xlsx ở trên và làm trên Google Sheets / Excel / Lark.</p></section>"""
 sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</span></td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(cadence.loops_using(n,3))}</td><td>{E(cadence.loops_using(n,5))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
 sot_html = f"""<section id="sot"><h3>Source Config</h3>
 <p>Mỗi loại thông tin chỉ có 1 nơi lưu. Khi setup, điền trong sheet <b>Source Config</b> của file Operating Cadence: tool, link, cách kết nối (API / Connector / Export / Thủ công), quyền agent, dữ liệu nhạy cảm, owner.</p>
@@ -80,6 +92,7 @@ def step_html(st, s):
 <details class="step" id="{slug(s)}">
 <summary><span class="sid">{E(s['id'])}</span><span class="sname">{E(s['name'])}</span><span class="sq">{E(s['q'])}</span></summary>
 <div class="body">
+<p class="muted"><a href="{BLOB}{gen_md.STEP_PATH[s['id']]}">Mở bản markdown</a> · <a href="{RAW}library/{fslug(st)}">worksheet stage</a></p>
 <div class="concl"><b>Kết luận cần chốt (format):</b> {E(s['concl'])}</div>
 <dl class="meta">
 <dt>Why</dt><dd>{E(s['why'])}</dd>
@@ -115,14 +128,14 @@ for st in stages:
 <div class="sh"><div class="cn big">{st['num']}</div><div><h2>{E(st['name'])}</h2><p>{E(st['desc'])}</p>
 <p><b>Output:</b> {E(st['output'])} · <b>PIC:</b> {E(st['pic'])} · <b>Tần suất:</b> {E(st['freq'])}</p>
 <p class="stageq">🎯 {E(st['stage_q'])}</p>
-<a class="btn" href="files/library/{fslug(st)}" download>⬇ Tải worksheet (.xlsx)</a></div></div>
+<a class="btn" href="{RAW}library/{fslug(st)}">⬇ Tải worksheet (.xlsx)</a></div></div>
 {''.join(step_html(st, s) for s in st['steps'])}
 </section>"""
 
 total = sum(len(st["steps"]) for st in stages)
 page = f"""<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product Development Playbook</title>
+<title>PM Pack – Product Development Playbook</title>
 <style>
 :root{{--bg:#fafaf9;--fg:#1c1917;--mut:#78716c;--line:#e7e5e4;--acc:#1d4ed8;--soft:#eff6ff;--y:#fef9c3;--g:#ecfdf5}}
 *{{box-sizing:border-box}}body{{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}}
@@ -136,7 +149,7 @@ main{{padding:24px}}h2{{margin:0;font-size:24px}}h3{{margin-top:32px}}h4{{margin
 .cn{{flex:none;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}}.cn.big{{width:52px;height:52px;font-size:22px}}
 .how{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}}.box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}}
 section{{margin-top:56px;scroll-margin-top:56px}}.sh{{display:flex;gap:16px;margin-bottom:16px}}.sh p{{margin:4px 0}}
-.stageq{{font-weight:600}}.btn+.btn{{margin-left:6px}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
+.stageq{{font-weight:600}}.ghost{{background:#fff!important;color:var(--acc)!important;border:1px solid var(--acc)}}pre{{background:#111827;color:#e5e7eb;padding:14px 18px;border-radius:10px;overflow-x:auto}}code{{font-family:ui-monospace,Menlo,monospace;font-size:13px}}.btn+.btn{{margin-left:6px}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
 details.step{{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;scroll-margin-top:56px}}
 summary{{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:52px 260px 1fr;gap:10px;align-items:baseline;list-style:none}}summary::-webkit-details-marker{{display:none}}
 .sid{{font-weight:700;color:var(--acc)}}.sname{{font-weight:600}}.sq{{color:var(--mut)}}
@@ -149,12 +162,13 @@ dl.meta{{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin:14px 0
 ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut);font-size:13px;text-align:center;padding:40px 20px}}
 @media(max-width:720px){{summary{{grid-template-columns:44px 1fr}}.sq{{grid-column:1/-1}}dl.meta{{grid-template-columns:1fr}}}}
 </style></head><body>
-<header><div class="in"><h1>Product Development Playbook</h1>
+<header><div class="in"><h1>PM Pack</h1><p style="font-size:18px;color:#fff;margin-top:-4px">Product Development Playbook</p>
 <p>3 tầng: Strategy · Development · Operation. 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#start">3 tầng</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#library">Thư viện</a>{nav}</div></nav>
+<nav><div class="in"><a href="#start">3 tầng</a><a href="#claude">Dùng với Claude</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#library">Thư viện</a>{nav}</div></nav>
 <main>
 {layers_html}
+{claude_html}
 <h3 id="how">Cách dùng</h3>
 <div class="how">
 <div class="box"><b>Junior PO</b><ol>
@@ -176,8 +190,8 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 {cadence_html}
 {sot_html}
 {sections}
-</main><footer>Product Development Playbook · Worksheet .xlsx import được vào Google Sheets / Excel / Lark Sheets.</footer>
+</main><footer>PM Pack · <a href='{REPO}'>GitHub</a> · Worksheet .xlsx import được vào Google Sheets / Excel / Lark Sheets.</footer>
 </body></html>"""
-open("site/index.html", "w").write(page)
-open("site/.nojekyll", "w").write("")
+open(f"{OUT}/index.html", "w").write(page)
+open(f"{OUT}/.nojekyll", "w").write("")
 print("ok", total)

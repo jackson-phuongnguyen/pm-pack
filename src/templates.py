@@ -79,7 +79,7 @@ def make(t):
     ws.conditional_formatting.add(f"H{first}:H{last}", CellIsRule(operator="equal", formula=['"Đang làm"'], fill=PatternFill("solid", fgColor="BFDBFE")))
     ws.conditional_formatting.add(f"K{first}:K{last}", CellIsRule(operator="equal", formula=['"PASS"'], fill=PatternFill("solid", fgColor="BBF7D0")))
     r += 2
-    put(ws, r, 1, "Không có bước Monitor / Engage trong template: theo dõi metric, feedback, đọc experiment, post-launch review và báo stakeholder chạy tự động theo Operating Cadence (file operation/operating-cadence.xlsx).",
+    put(ws, r, 1, "Không có bước Monitor / Engage trong template: theo dõi metric, feedback, đọc experiment, post-launch review và báo stakeholder chạy tự động theo Operating Cadence (operation/operating-cadence.xlsx).",
         Font(name=F, size=9, bold=True, color="1E3A8A"), None, 11)
     ws.row_dimensions[r].height = 30
     r += 1
@@ -93,7 +93,7 @@ def make(t):
     return fn, len(refs)
 
 
-SLUG = {"Strategy": "strategy/strategy", "Bug": "development/bug", "Small Improvement": "development/small-improvement", "New Feature": "development/new-feature"}
+SLUG = {"Strategy": "templates/strategy", "Bug": "templates/bug", "Small Improvement": "templates/small-improvement", "New Feature": "templates/new-feature"}
 if __name__ == "__main__":
     for t in TYPES:
         print(make(t))

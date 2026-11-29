@@ -1,23 +1,40 @@
 # PM Pack – Product Development Playbook
 
+Playbook phát triển sản phẩm cho Product Owner, chia **3 tầng: Strategy · Development · Operation**. 47 step, mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode. Dùng được với Claude Code ngay sau khi clone, hoặc làm trên Google Sheets / Excel / Lark.
+
 **Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
+
+## Bắt đầu nhanh với Claude
+
+```bash
+git clone https://github.com/jackson-phuongnguyen/pm-pack.git
+cd pm-pack
+claude
+```
+
+Claude tự đọc `CLAUDE.md` và có sẵn 4 lệnh:
+
+| Lệnh | Làm gì |
+|---|---|
+| `/pm-start <mô tả việc>` | Phân loại việc vào đúng tầng / template, tạo `work/<ngày>-<tên>/` kèm checklist |
+| `/pm-step <step>` | Làm 1 step: đọc guide → lấy dữ liệu → điền template → kết luận → tự chấm eval → cập nhật checklist |
+| `/pm-review <file>` | Chấm output như reviewer theo rubric 1–5, chỉ ra việc cần sửa để PASS |
+| `/pm-loop <loop>` | Chạy 1 loop Operation, ghi Operation Log, soạn tin informed |
+
+Lần đầu: điền [`operation/source-config.md`](operation/source-config.md) – dữ liệu nằm ở đâu, kết nối bằng gì, agent có quyền gì.
 
 ## 3 tầng
 
-| Tầng | Stage | Dùng gì | File |
-|---|---|---|---|
-| **1 · Strategy** | 1. Assessment & Discovery, 2. Strategy & Priority | Template Strategy – đầu quý / khi đổi chiến lược. Initiative được duyệt → chạy bằng New Feature | [`files/strategy/strategy.xlsx`](files/strategy/strategy.xlsx) |
-| **2 · Development** | 3. Problem & Solution, 4. Testing & Experiment, 5. GTM & Growth | Template theo loại việc – mỗi việc copy 1 file | [`bug`](files/development/bug.xlsx) · [`small-improvement`](files/development/small-improvement.xlsx) · [`new-feature`](files/development/new-feature.xlsx) |
-| **3 · Operation** | 6. Monitor & Support, 7. Engage | 5 loop chạy nền (Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review). Spec: Loops, Informed matrix, Source Config, L1–L5 (input, prompt, output template, informed people & channel). Output: Operation Log – mỗi loop 1 tab, mỗi lần chạy 1 dòng có ngày cập nhật. Prompt copy dùng ngay: [`prompts/`](prompts/) | [`operating-cadence`](files/operation/operating-cadence.xlsx) · [`operation-log`](files/operation/operation-log.xlsx) |
+| Tầng | Stage | Dùng gì |
+|---|---|---|
+| **Strategy** | 1 Assessment & Discovery · 2 Strategy & Priority | [`templates/strategy`](templates/strategy.md) – đầu quý / khi đổi chiến lược. Initiative được duyệt → chạy bằng New Feature |
+| **Development** | 3 Problem & Solution · 4 Testing & Experiment · 5 GTM & Growth | [`bug`](templates/bug.md) · [`small-improvement`](templates/small-improvement.md) · [`new-feature`](templates/new-feature.md) |
+| **Operation** | 6 Monitor & Support · 7 Engage | [`operation/`](operation/README.md) – 5 loop chạy nền: Incident, Daily Pulse, Weekly Review, Release Follow-up, Business Review |
 
-Thư viện tra cứu / đào tạo: [`files/library/`](files/library/) – 7 worksheet theo stage, 47 step.
+### Chọn đúng chỗ (dừng ở câu "Có" đầu tiên)
 
-Mỗi template = sheet **Checklist** + các tab step (Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources, Agent mode).
-
-## Chọn đúng chỗ (dừng ở câu "Có" đầu tiên)
-
-1. Đang ảnh hưởng nhiều user, tiền, hoặc sập flow chính ngay lúc này? → **Incident** (Operation – loop Incident response)
-2. Việc lặp lại / theo dõi / báo cáo? → **Operating Cadence**
+1. Đang ảnh hưởng nhiều user, tiền, hoặc sập flow chính ngay lúc này? → **Incident** loop
+2. Việc lặp lại / theo dõi / báo cáo? → **Operation** loop
 3. Thay đổi chiến lược, mở segment / mô hình / sản phẩm mới, lập kế hoạch quý? → **Strategy**
 4. Có thứ gì chạy sai so với spec? → **Bug**
 5. Làm khác hành vi user và ≤ 1 sprint? → **Small Improvement**
@@ -25,18 +42,40 @@ Mỗi template = sheet **Checklist** + các tab step (Câu hỏi cần chốt, T
 
 Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt buộc Risk & Compliance Review.
 
-## Sửa nội dung & build lại
+## Cấu trúc repo
 
-Nội dung: `src/stage1.py` … `src/stage7.py` (step), `src/res.py` (tài liệu học), `src/checklist.py` (template theo loại việc), `src/loops.py` (input, prompt, output template của 5 loop), `src/cadence.py` (build Operating Cadence & Operation Log), `src/sot.py` (danh sách source cho Source Config).
-
-```bash
-cd src && mkdir -p out
-for i in 1 2 3 4 5 6 7; do
-  name=$(python -c "import stage$i as m; print(f'{m.STAGE[\"num\"]}-{m.STAGE[\"name\"]}')")
-  python build.py stage$i "out/$name.xlsx"
-done
-python templates.py && python site.py
-cd .. && rm -rf files prompts index.html && cp -r src/site/. .
+```
+pm-pack/
+├── CLAUDE.md              # hướng dẫn cho Claude
+├── .claude/skills/        # /pm-start, /pm-step, /pm-review, /pm-loop
+├── playbook/              # 47 step dạng markdown (đọc hướng dẫn ở đây)
+├── templates/             # checklist theo loại việc: .md (Claude) + .xlsx (sheet)
+├── operation/             # 5 loop: README, prompts/, source-config.md, operating-cadence.xlsx, operation-log.xlsx
+├── library/               # 7 worksheet theo stage (.xlsx) – tra cứu / đào tạo
+├── work/                  # việc đang làm: mỗi việc 1 thư mục
+├── docs/                  # GitHub Pages (sinh tự động)
+└── src/                   # nguồn nội dung + script build
 ```
 
-Cần `openpyxl`.
+## Không dùng Claude?
+
+Tải file `.xlsx` trong `templates/` (mỗi việc copy 1 file), làm theo sheet **0-Checklist**; mỗi dòng có link tới tab step chứa Template, Guide, Eval. Import được vào Google Sheets / Excel / Lark.
+
+## Sửa nội dung
+
+`playbook/`, `templates/`, `operation/` (trừ `source-config.md`), `library/`, `docs/` được sinh từ `src/` – sửa ở `src/` rồi build lại:
+
+| File | Nội dung |
+|---|---|
+| `src/stage1.py` … `stage7.py` | 47 step |
+| `src/res.py` | Tài liệu học |
+| `src/checklist.py` | Template theo loại việc & câu hỏi chọn |
+| `src/loops.py` | 5 loop: input, prompt, output template, informed |
+| `src/sot.py` | Danh sách source (dùng để tạo `source-config.md` lần đầu) |
+
+```bash
+pip install openpyxl
+bash src/build.sh
+```
+
+`operation/source-config.md` và `work/` là phần team tự điền – build không ghi đè.
