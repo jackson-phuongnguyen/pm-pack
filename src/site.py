@@ -13,7 +13,6 @@ for st in stages:
 import sot, checklist, templates, cadence
 cadence.build()
 shutil.copy("out/0-Operating Cadence.xlsx", "site/files/operation/operating-cadence.xlsx")
-shutil.copy("out/0-Source of Truth Directory.xlsx", "site/files/source-of-truth-directory.xlsx")
 TPL = {t["tab"]: t for t in checklist.TYPES}
 for t in checklist.TYPES:
     shutil.copy(f"out/templates/{t['tab']}.xlsx", f"site/files/{templates.SLUG[t['tab']]}.xlsx")
@@ -24,7 +23,7 @@ layers_html = f"""<section id="start"><h2>3 tầng</h2>
 <div class="grid3">
 <div class="layer"><div class="lh">1 · STRATEGY</div><p>Đánh giá thực trạng, chọn bet, OKR, roadmap. Stage 1–2. Chạy đầu quý hoặc khi đổi chiến lược. Initiative được duyệt → chạy bằng template New Feature.</p>{dl("Strategy")}</div>
 <div class="layer"><div class="lh">2 · DEVELOPMENT</div><p>Từ vấn đề tới launch. Stage 3–5 (Problem & Solution, Testing, GTM). Mỗi việc copy 1 template theo loại.</p>{dl("Bug")} {dl("Small Improvement")} {dl("New Feature")}</div>
-<div class="layer"><div class="lh">3 · OPERATION</div><p>Vòng lặp chạy nền để người & agent luôn informed: metric, incident, feedback, experiment, review, update stakeholder. Stage 6–7. Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='files/operation/operating-cadence.xlsx' download>⬇ Cadence</a></div>
+<div class="layer"><div class="lh">3 · OPERATION</div><p>Vòng lặp chạy nền để người & agent luôn informed: metric, incident, feedback, experiment, review, update stakeholder. Stage 6–7 + Source Config (nguồn dữ liệu & quyền kết nối). Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='files/operation/operating-cadence.xlsx' download>⬇ Cadence</a></div>
 </div>
 <h3>Chọn đúng chỗ</h3><p class="muted">Trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
 """ + "<div class='tw'><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Tầng</th><th>Dùng</th><th></th></tr></thead><tbody>" + "".join(
@@ -37,12 +36,11 @@ cadence_html = f"""<section id="cadence"><div class="sh"><div class="cn big">⟳
 <p>Không phải quy trình phát triển: đây là hệ thống chạy nền. System / agent gom & soạn; người chỉ can thiệp ở human gate hoặc khi escalate.</p>
 <a class="btn" href="files/operation/operating-cadence.xlsx" download>⬇ Tải Operating Cadence (.xlsx)</a></div></div>
 <div class="tw"><table><thead><tr><th>Loop</th><th>Tần suất</th><th>Trigger</th><th>Đọc từ SoT</th><th>System / agent làm</th><th>Informed</th><th>Human gate</th></tr></thead><tbody>{loop_rows}</tbody></table></div>
-<h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
-sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</span></td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(sot.uses(n,'out'))}</td><td>{E(sot.uses(n,'inp'))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
-sot_html = f"""<section id="sot"><div class="sh"><div class="cn big">≡</div><div><h2>Source of Truth Directory</h2>
-<p>Mỗi loại thông tin chỉ có 1 nơi lưu. Tải template, điền link và owner cho từng SoT.</p>
-<a class="btn" href="files/source-of-truth-directory.xlsx" download>⬇ Tải template SoT (.xlsx)</a></div></div>
-<div class="tw"><table><thead><tr><th>Nhóm</th><th>Source of Truth</th><th>Chứa gì</th><th>Ghi ở step</th><th>Đọc ở step</th><th>Owner</th><th>Cập nhật</th></tr></thead><tbody>{sot_rows}</tbody></table></div></section>"""
+<p class="muted">File gồm 3 sheet: Loops · Informed matrix · Source Config.</p><h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
+sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</span></td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(cadence.loops_using(n,3))}</td><td>{E(cadence.loops_using(n,5))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
+sot_html = f"""<section id="sot"><h3>Source Config</h3>
+<p>Mỗi loại thông tin chỉ có 1 nơi lưu. Khi setup, điền trong sheet <b>Source Config</b> của file Operating Cadence: tool, link, cách kết nối (API / Connector / Export / Thủ công), quyền agent, dữ liệu nhạy cảm, owner.</p>
+<div class="tw"><table><thead><tr><th>Nhóm</th><th>Source of Truth</th><th>Chứa gì</th><th>Loop đọc</th><th>Loop ghi</th><th>Owner</th><th>Refresh</th></tr></thead><tbody>{sot_rows}</tbody></table></div></section>"""
 
 def slug(s):
     return "s" + s["id"].replace(".", "-")
@@ -149,7 +147,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <header><div class="in"><h1>Product Development Playbook</h1>
 <p>3 tầng: Strategy · Development · Operation. 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#start">3 tầng</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source of Truth</a><a href="#how">Cách dùng</a><a href="#library">Thư viện</a>{nav}</div></nav>
+<nav><div class="in"><a href="#start">3 tầng</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source Config</a><a href="#how">Cách dùng</a><a href="#library">Thư viện</a>{nav}</div></nav>
 <main>
 {layers_html}
 <h3 id="how">Cách dùng</h3>

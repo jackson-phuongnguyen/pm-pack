@@ -3,6 +3,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 from checklist import put, FILL, HEAD, DARK, SEC, F
+import re
+import sot
 
 # (loop, tần suất, trigger, đọc từ SoT, system / agent làm, output (ghi vào), ai được informed, human gate, escalate khi, step tham chiếu)
 LOOPS = [
@@ -64,6 +66,45 @@ INFORMED = [
 ]
 
 
+def loops_using(name, idx):
+    key = "Specs" if name.startswith("Product Area") else name
+    return ", ".join(L[0] for L in LOOPS if re.search(r"(^|[ ,(])" + re.escape(key) + r"($|[ ,)])", L[idx])) or "–"
+
+
+def source_config(wb):
+    w = wb.create_sheet("Source Config"); w.sheet_view.showGridLines = False
+    cols = [("#", 5), ("Nhóm", 12), ("Source", 20), ("Chứa gì", 34), ("Tool (điền)", 16), ("🔗 Link (điền)", 28),
+            ("Cách kết nối", 15), ("Quyền agent", 13), ("Dữ liệu nhạy cảm?", 11), ("Refresh", 14), ("Owner", 14),
+            ("Loop đọc", 26), ("Loop ghi", 24), ("Step đọc", 30), ("Step ghi", 26)]
+    for i, (_, wd) in enumerate(cols, 1):
+        w.column_dimensions[w.cell(1, i).column_letter].width = wd
+    n = len(cols)
+    put(w, 1, 1, "SOURCE CONFIG – mỗi loại thông tin 1 nơi lưu, và cách system / agent kết nối", Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, n)
+    w.row_dimensions[1].height = 26
+    put(w, 2, 1, "Điền ô vàng khi setup. Cách kết nối: API / Connector (MCP) / Export định kỳ / Thủ công. Quyền agent: Read / Read-write / Không. Dữ liệu nhạy cảm = Có → agent chỉ đọc bản đã ẩn danh, không ghi.",
+        Font(name=F, size=9, italic=True, color="4B5563"), None, n)
+    w.row_dimensions[2].height = 30
+    r = 4
+    for i, (h, _) in enumerate(cols, 1):
+        put(w, r, i, h, Font(name=F, size=10, bold=True), HEAD)
+    w.freeze_panes = "D5"
+    dv1 = DataValidation(type="list", formula1='"API,Connector (MCP),Export định kỳ,Thủ công"', allow_blank=True)
+    dv2 = DataValidation(type="list", formula1='"Read,Read-write,Không"', allow_blank=True)
+    dv3 = DataValidation(type="list", formula1='"Có,Không"', allow_blank=True)
+    for d in (dv1, dv2, dv3):
+        w.add_data_validation(d)
+    for k, (g, name, what, owner, freq) in enumerate(sot.SOT, 1):
+        r += 1
+        vals = [k, g, name, what, "", "", "", "", "", freq, owner,
+                loops_using(name, 3), loops_using(name, 5), sot.uses(name, "inp"), sot.uses(name, "out")]
+        for i, v in enumerate(vals, 1):
+            put(w, r, i, v, Font(name=F, size=10, bold=(i == 3)), FILL if i in (5, 6, 7, 8, 9, 11) else None)
+        dv1.add(f"G{r}"); dv2.add(f"H{r}"); dv3.add(f"I{r}")
+        w.row_dimensions[r].height = max(30, 14 * (max(len(vals[13]), len(vals[11])) // 28 + 1) + 4)
+    w.sheet_properties.pageSetUpPr.fitToPage = True
+    w.page_setup.fitToWidth = 1; w.page_setup.fitToHeight = 0; w.page_setup.orientation = "landscape"
+
+
 def build():
     wb = Workbook()
     ws = wb.active; ws.title = "Loops"; ws.sheet_view.showGridLines = False
@@ -108,6 +149,7 @@ def build():
     for w in (ws, w2):
         w.sheet_properties.pageSetUpPr.fitToPage = True
         w.page_setup.fitToWidth = 1; w.page_setup.fitToHeight = 0; w.page_setup.orientation = "landscape"
+    source_config(wb)
     wb.save("out/0-Operating Cadence.xlsx")
 
 
