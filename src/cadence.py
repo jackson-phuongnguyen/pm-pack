@@ -161,7 +161,7 @@ def build_log():
     put(ws, 1, 1, "OPERATION LOG – output của 5 loop", Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 2)
     ws.row_dimensions[1].height = 26
     put(ws, 3, 1, "Cách dùng", Font(name=F, size=10, bold=True), HEAD)
-    put(ws, 3, 2, "Mỗi lần loop chạy, agent thêm 1 dòng MỚI NHẤT Ở TRÊN CÙNG (ngay dưới tiêu đề) của tab tương ứng, cột đầu là Ngày cập nhật. Owner điền cột 'Owner xử lý / quyết định'. Dòng in nghiêng là ví dụ – xoá khi bắt đầu dùng.")
+    put(ws, 3, 2, "Mỗi lần loop chạy, agent thêm 1 dòng mới vào CUỐI tab tương ứng (append), cột đầu là Ngày cập nhật. Owner điền cột 'Owner xử lý / quyết định'. Dòng in nghiêng là ví dụ – xoá khi bắt đầu dùng.")
     ws.row_dimensions[3].height = 44
     r = 5
     for L in LOOPS:

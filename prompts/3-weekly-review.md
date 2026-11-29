@@ -28,7 +28,7 @@ Human gate (không tự quyết): PO chọn cải tiến đưa vào sprint; team
 Quy tắc chung:
 - Chỉ dùng dữ liệu đọc được từ input; mỗi con số ghi kèm nguồn. Thiếu dữ liệu thì ghi "N/A – thiếu <source>", không ước đoán.
 - Không tự quyết ở human gate; chỉ đề xuất.
-- Ghi đúng 1 dòng mới vào tab "Weekly Review" của file operation-log.xlsx, cột "Ngày cập nhật" = hôm nay (YYYY-MM-DD), "Chạy bởi" = Agent.
+- Thêm đúng 1 dòng mới vào cuối tab "Weekly Review" của file operation-log.xlsx, cột "Ngày cập nhật" = hôm nay (YYYY-MM-DD), "Chạy bởi" = Agent.
 - Escalate = Có nếu chạm điều kiện escalate; khi đó tag owner ngay trong tin nhắn.
 - Gửi bản tóm tắt ≤ 8 dòng tới Group chat của team + ghim vào thread Weekly Review; ghi lại đã gửi cho ai ở cột "Đã informed".
 ```

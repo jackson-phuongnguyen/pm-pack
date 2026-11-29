@@ -28,7 +28,7 @@ Human gate (không tự quyết): PO / Head of Product duyệt trước khi gử
 Quy tắc chung:
 - Chỉ dùng dữ liệu đọc được từ input; mỗi con số ghi kèm nguồn. Thiếu dữ liệu thì ghi "N/A – thiếu <source>", không ước đoán.
 - Không tự quyết ở human gate; chỉ đề xuất.
-- Ghi đúng 1 dòng mới vào tab "Business Review" của file operation-log.xlsx, cột "Ngày cập nhật" = hôm nay (YYYY-MM-DD), "Chạy bởi" = Agent.
+- Thêm đúng 1 dòng mới vào cuối tab "Business Review" của file operation-log.xlsx, cột "Ngày cập nhật" = hôm nay (YYYY-MM-DD), "Chạy bởi" = Agent.
 - Escalate = Có nếu chạm điều kiện escalate; khi đó tag owner ngay trong tin nhắn.
 - Gửi bản tóm tắt ≤ 8 dòng tới Email / tin nhắn tới leadership (sau khi duyệt) + lưu vào Meeting Minutes; ghi lại đã gửi cho ai ở cột "Đã informed".
 ```
