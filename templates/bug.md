@@ -10,7 +10,7 @@
 | PO | |
 | Ngày bắt đầu | |
 | Đụng tiền / dữ liệu cá nhân / khuyến mãi? | Có / Không |
-| Có dùng AI / ML không? (RecSys, Search, LLM Agent…) | Có / Không |
+| Có dùng AI / ML không? (Ranking, Prediction, Generation, Agent) | Có / Không |
 | AI Companion (nếu có AI) | `ai/README.md` trong thư mục việc |
 
 Trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[-]` bỏ qua (ghi lý do). Mới làm lần đầu? Xem việc mẫu đã điền đầy đủ: [`work/_example/`](../work/_example/README.md).

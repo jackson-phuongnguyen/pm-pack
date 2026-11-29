@@ -72,7 +72,7 @@ def build_name(tid):
 def checklist(wb, refs):
     ws = wb.create_sheet("0-AI Checklist", 0); ws.sheet_view.showGridLines = False
     ws.sheet_properties.tabColor = "6D28D9"
-    for c, w in zip("ABCDEFGHIJ", [5, 22, 52, 16, 16, 14, 12, 12, 24, 22]):
+    for c, w in zip("ABCDEFGHIJ", [5, 9, 54, 16, 30, 12, 12, 12, 24, 24]):
         ws.column_dimensions[c].width = w
     put(ws, 1, 1, 10, "AI COMPANION – chọn 3 ô vàng bên dưới là ra checklist", Font(name=F, size=14, bold=True, color="FFFFFF"), PURPLE, 26)
     put(ws, 2, 1, 10, "Owner: DS / ML lead. Chưa biết chọn loại AI? Xem tab AI-0 (4 loại, chọn theo output cuối user nhận). Mỗi cổng phải ĐẠT trước khi template chính đi tiếp (dòng 🤖).",
@@ -107,7 +107,7 @@ def checklist(wb, refs):
                 FILL if i in (7, 9) else None)
         ws.cell(r, 10).hyperlink = f"#'{x['tab']}'!A1"
         dvs.add(f"G{r}")
-        ws.row_dimensions[r].height = max(22, est(task, 52))
+        ws.row_dimensions[r].height = max(22, est(task, 54), est(", ".join(wts), 30))
     last = r
     rng = f"A{first}:J{last}"
     ws.conditional_formatting.add(rng, FormulaRule(formula=[f'$F{first}="—"'], fill=PatternFill("solid", fgColor="E5E7EB"), font=Font(color="9CA3AF")))

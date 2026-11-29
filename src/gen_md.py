@@ -186,7 +186,7 @@ for t in checklist.TYPES:
     o = [f"# {t['layer']} · {t['name']} – Checklist", "",
          f"- **Dùng khi:** {t['when']}", f"- **Timeline:** {t['timeline']}", f"- **Xong khi:** {t['final']}", "",
          "| Thông tin | |", "|---|---|", "| Tên việc | |", "| PO | |", "| Ngày bắt đầu | |",
-         "| Đụng tiền / dữ liệu cá nhân / khuyến mãi? | Có / Không |", "| Có dùng AI / ML không? (RecSys, Search, LLM Agent…) | Có / Không |", "| AI Companion (nếu có AI) | `ai/README.md` trong thư mục việc |", "",
+         "| Đụng tiền / dữ liệu cá nhân / khuyến mãi? | Có / Không |", "| Có dùng AI / ML không? (Ranking, Prediction, Generation, Agent) | Có / Không |", "| AI Companion (nếu có AI) | `ai/README.md` trong thư mục việc |", "",
          "Trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[-]` bỏ qua (ghi lý do). Mới làm lần đầu? Xem việc mẫu đã điền đầy đủ: [`work/_example/`](../work/_example/README.md).", "",
          "## Checklist", ""]
     o += ["| # | Trạng thái | Step | Việc cần làm | Làm cùng | Timebox | Hướng dẫn | Eval |", "|---|---|---|---|---|---|---|---|"]
@@ -242,3 +242,34 @@ sc += [f"| {g} | **{n}** | {esc(w)} |  |  |  |  |  | {esc(o)} | {cadence.loops_u
 if not os.path.exists(os.path.join(ROOT, "operation/source-config.md")):  # không ghi đè phần team đã điền
     write("operation/source-config.md", "\n".join(sc))
 print("md ok")
+
+# 4) README cho từng thư mục (để duyệt trên GitHub dễ hiểu)
+_rows = ["| Template | Dùng khi | Timeline | Mở |", "|---|---|---|---|"]
+for t in checklist.TYPES:
+    n = slug(t["name"])
+    _rows.append(f"| **{t['name']}** ({t['layer']}) | {esc(t['when'])} | {esc(t['timeline'])} | [Claude (.md)]({n}.md) · [Sheet (.xlsx)]({n}.xlsx) |")
+_rows.append("| **AI Companion** (đi kèm) | Việc có AI / ML – Ranking, Prediction, Generation, Agent | Sống cùng model | [Claude (.md)](ai-companion.md) · [Sheet (.xlsx)](ai-companion.xlsx) |")
+write("templates/README.md", "\n".join([
+    "# Templates – mỗi việc 1 bản copy", "",
+    "Chưa biết chọn template nào? Đi theo [cây quyết định](../README.md#chọn-đúng-template) ở trang chủ, hoặc gõ `/pm-start <mô tả việc>` trong Claude Code.", "",
+    *_rows, "",
+    "## Cách dùng", "",
+    "- **Với Claude:** `/pm-start` tự copy `.md` vào `work/<ngày>-<tên>/README.md` và đánh dấu dòng không áp dụng.",
+    "- **Trên sheet:** tải `.xlsx`, copy 1 file cho mỗi việc, làm theo tab **0-Checklist** (hoặc **0-AI Checklist**). Ô vàng là ô cần điền; mỗi dòng có link tới tab step chứa Template, Guide, Eval.",
+    "- **AI Companion:** tab đầu chọn ① Loại AI · ② Loại việc · ③ Mức tự chủ → cột *Cần làm?* tự tính, dòng xám là không áp dụng.", "",
+    "> File trong thư mục này sinh từ `src/` – đừng sửa tay, sửa `src/` rồi chạy `bash src/build.sh`."]))
+_lib = ["# Library – 7 worksheet theo stage", "", "Toàn bộ 47 step, mỗi step 1 tab: Câu hỏi cần chốt · Template · Guide · Eval 1–5 · Resources · Agent mode. Dùng để **tra cứu và đào tạo**; khi làm việc thật thì dùng [`templates/`](../templates/README.md).", "",
+        "| Tầng | Stage | Output | Số step | File | Đọc dạng markdown |", "|---|---|---|---|---|---|"]
+for i in range(1, 8):
+    st = importlib.import_module(f"stage{i}").STAGE
+    fn = f"{st['num']}-{st['name']}"
+    _lib.append(f"| {LAYER[st['num']].title()} | **{st['num']}. {st['name']}** | {esc(st['output'])} | {len(st['steps'])} | [{slug(fn)}.xlsx]({slug(fn)}.xlsx) | [playbook](../playbook/README.md) |")
+_lib += ["", "> Sinh từ `src/` – đừng sửa tay."]
+write("library/README.md", "\n".join(_lib))
+if not os.path.exists(os.path.join(ROOT, "work", "README.md")):
+    write("work/README.md", "\n".join([
+        "# Work – việc đang làm", "", "Mỗi việc 1 thư mục `YYYY-MM-DD-<slug>/` (tạo bằng `/pm-start`):", "",
+        "```", "work/2026-12-01-lo-trinh-hoc/", "├── README.md                  # checklist copy từ templates/, trạng thái từng step",
+        "├── 3.1-problem-definition.md  # output từng step: Kết luận → Template đã điền → Eval tự chấm", "├── 3.4-solution-design.md", "└── ai/                        # chỉ khi có AI: README.md (AI Checklist + Eval Log), ai-1 … ai-4", "```", "",
+        "Mẫu đã điền đầy đủ: [`_example/`](_example/README.md) (Small Improvement – nút đổi giờ nhắc học).", "",
+        "> Thư mục này của team – build không ghi đè."]))
