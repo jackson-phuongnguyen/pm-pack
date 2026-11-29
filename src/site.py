@@ -8,7 +8,15 @@ def fslug(st):
     return f'{st["num"]}-' + re.sub(r"[^a-z0-9]+", "-", st["name"].lower()).strip("-") + ".xlsx"
 for st in stages:
     shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"site/files/{fslug(st)}")
-import sot
+import sot, checklist
+shutil.copy("out/0-Checklist theo loai viec.xlsx", "site/files/0-checklist-theo-loai-viec.xlsx")
+ck_rows = "".join(f"<tr><td>{i}</td><td>{E(q)}</td><td><b>{E(checklist.TYPES[k]['name'])}</b></td><td>{E(checklist.TYPES[k]['timeline'])}</td><td>{len(checklist.TYPES[k]['rows'])} việc</td></tr>" for i,(q,k) in enumerate(checklist.Q,1))
+ck_html = f"""<section id="start"><div class="sh"><div class="cn big">★</div><div><h2>Bắt đầu từ đây: Checklist theo loại việc</h2>
+<p>PO chỉ cần dùng file này: chọn loại việc, copy sheet checklist tương ứng, cập nhật trạng thái từng dòng. Muốn làm sâu một dòng thì mở tab hướng dẫn được ghi ở cột cuối.</p>
+<a class="btn" href="files/0-checklist-theo-loai-viec.xlsx" download>⬇ Tải checklist (.xlsx)</a></div></div>
+<p><b>Chọn loại việc:</b> trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
+<div class="tw"><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Loại việc</th><th>Timeline</th><th>Checklist</th></tr></thead><tbody>{ck_rows}</tbody></table></div>
+<p class="warn">⚠️ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc thêm Risk &amp; Compliance Review.</p></section>"""
 shutil.copy("out/0-Source of Truth Directory.xlsx", "site/files/0-source-of-truth-directory.xlsx")
 sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(sot.uses(n,'out'))}</td><td>{E(sot.uses(n,'inp'))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
 sot_html = f"""<section id="sot"><div class="sh"><div class="cn big">0</div><div><h2>Source of Truth Directory</h2>
@@ -119,8 +127,10 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <header><div class="in"><h1>Product Development Playbook</h1>
 <p>Quy trình phát triển sản phẩm 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#how">Cách dùng</a><a href="#sot">Source of Truth</a>{nav}</div></nav>
+<nav><div class="in"><a href="#start">Bắt đầu</a><a href="#how">Cách dùng</a><a href="#sot">Source of Truth</a>{nav}</div></nav>
 <main>
+{ck_html}
+<h3>7 stage</h3>
 <div class="grid">{cards}</div>
 <h3 id="how">Cách dùng</h3>
 <div class="how">
