@@ -1,38 +1,43 @@
 # PM Pack – Product Development Playbook
 
-Quy trình phát triển sản phẩm 7 stage, 47 step. Mỗi step có: Câu hỏi cần chốt, Template output, Guide từng bước, Eval 1–5, Resources và Agent mode.
+**Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
 
-- **Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
-- **Bắt đầu từ đây – Template all-in-one theo loại việc** ([`files/templates/`](files/templates/)): Incident, Bug, Small Improvement, New Feature, Big Bet, Recurring Cadence. Mỗi file = Checklist + đủ tab step (Template, Guide, Eval, Resources, Agent mode). Mỗi việc copy 1 file.
-- **Thư viện theo stage** ([`files/`](files/)): 7 worksheet, dùng để tra cứu / đào tạo.
-- **Source of Truth Directory:** [`files/0-source-of-truth-directory.xlsx`](files/0-source-of-truth-directory.xlsx) – template, tự điền link & owner.
-- **Worksheet (.xlsx):** thư mục [`files/`](files/) – import được vào Google Sheets / Excel / Lark Sheets.
+## 3 tầng
 
-| # | Stage | Output | PIC | Tần suất |
-|---|---|---|---|---|
-| 1 | Assessment & Discovery | Product Audit | Product Owner | Quarterly |
-| 2 | Strategy & Priority | Product Strategy | Head of Product | Quarterly |
-| 3 | Problem & Solution | Product Spec | Product Owner | Weekly |
-| 4 | Testing & Experiment | Quality Checklist | Product Owner | Weekly |
-| 5 | GTM & Growth | GTM Checklist | Product Owner | Weekly |
-| 6 | Monitor & Support | PMF Tracker | Product Owner | Daily |
-| 7 | Engage | Decision Log | Product Owner | Daily |
+| Tầng | Stage | Dùng gì | File |
+|---|---|---|---|
+| **1 · Strategy** | 1. Assessment & Discovery, 2. Strategy & Priority | Template Strategy – đầu quý / khi đổi chiến lược. Initiative được duyệt → chạy bằng New Feature | [`files/strategy/strategy.xlsx`](files/strategy/strategy.xlsx) |
+| **2 · Development** | 3. Problem & Solution, 4. Testing & Experiment, 5. GTM & Growth | Template theo loại việc – mỗi việc copy 1 file | [`bug`](files/development/bug.xlsx) · [`small-improvement`](files/development/small-improvement.xlsx) · [`new-feature`](files/development/new-feature.xlsx) |
+| **3 · Operation** | 6. Monitor & Support, 7. Engage | Operating Cadence – vòng lặp chạy nền (system / agent) để người & agent luôn informed. Không phải template | [`files/operation/operating-cadence.xlsx`](files/operation/operating-cadence.xlsx) |
 
-## Sửa nội dung
+Dùng chung: [`files/source-of-truth-directory.xlsx`](files/source-of-truth-directory.xlsx) – nơi lưu từng loại thông tin (điền link & owner).
+Thư viện tra cứu / đào tạo: [`files/library/`](files/library/) – 7 worksheet theo stage, 47 step.
 
-Nội dung nằm trong `src/stage1.py` … `src/stage7.py` và `src/res.py` (tài liệu học). Build lại:
+Mỗi template = sheet **Checklist** + các tab step (Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources, Agent mode).
+
+## Chọn đúng chỗ (dừng ở câu "Có" đầu tiên)
+
+1. Đang ảnh hưởng nhiều user, tiền, hoặc sập flow chính ngay lúc này? → **Incident** (Operation – loop Incident response)
+2. Việc lặp lại / theo dõi / báo cáo? → **Operating Cadence**
+3. Thay đổi chiến lược, mở segment / mô hình / sản phẩm mới, lập kế hoạch quý? → **Strategy**
+4. Có thứ gì chạy sai so với spec? → **Bug**
+5. Làm khác hành vi user và ≤ 1 sprint? → **Small Improvement**
+6. Còn lại (kể cả initiative từ Strategy) → **New Feature**
+
+Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi → bắt buộc Risk & Compliance Review.
+
+## Sửa nội dung & build lại
+
+Nội dung: `src/stage1.py` … `src/stage7.py` (step), `src/res.py` (tài liệu học), `src/checklist.py` (template theo loại việc), `src/cadence.py` (loops), `src/sot.py` (SoT).
 
 ```bash
-cd src
-mkdir -p out
+cd src && mkdir -p out
 for i in 1 2 3 4 5 6 7; do
   name=$(python -c "import stage$i as m; print(f'{m.STAGE[\"num\"]}-{m.STAGE[\"name\"]}')")
   python build.py stage$i "out/$name.xlsx"
 done
-python templates.py     # template all-in-one theo loại việc
-python sot.py           # template Source of Truth Directory
-python site.py          # tạo site/ (index.html + files/)
-cp -r site/. ..         # cập nhật trang Pages ở root repo
+python sot.py && python templates.py && python site.py
+cd .. && rm -rf files index.html && cp -r src/site/. .
 ```
 
 Cần `openpyxl`.

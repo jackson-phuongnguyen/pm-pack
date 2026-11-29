@@ -3,29 +3,46 @@ from res import R
 
 E = html.escape
 stages = [importlib.import_module(f"stage{i}").STAGE for i in range(1, 8)]
-os.makedirs("site/files", exist_ok=True)
+shutil.rmtree("site", ignore_errors=True)
+for d in ("strategy", "development", "operation", "library"):
+    os.makedirs(f"site/files/{d}", exist_ok=True)
 def fslug(st):
     return f'{st["num"]}-' + re.sub(r"[^a-z0-9]+", "-", st["name"].lower()).strip("-") + ".xlsx"
 for st in stages:
-    shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"site/files/{fslug(st)}")
-import sot, checklist
-import templates
-os.makedirs("site/files/templates", exist_ok=True)
+    shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"site/files/library/{fslug(st)}")
+import sot, checklist, templates, cadence
+cadence.build()
+shutil.copy("out/0-Operating Cadence.xlsx", "site/files/operation/operating-cadence.xlsx")
+shutil.copy("out/0-Source of Truth Directory.xlsx", "site/files/source-of-truth-directory.xlsx")
+TPL = {t["tab"]: t for t in checklist.TYPES}
 for t in checklist.TYPES:
-    shutil.copy(f"out/templates/{t['tab']}.xlsx", f"site/files/templates/{templates.SLUG[t['tab']]}.xlsx")
-ck_rows = "".join(f"<tr><td>{i}</td><td>{E(q)}</td><td><b>{E(checklist.TYPES[k]['name'])}</b></td><td>{E(checklist.TYPES[k]['timeline'])}</td><td>{len(checklist.TYPES[k]['rows'])} việc</td><td><a class='btn sm' href='files/templates/{templates.SLUG[checklist.TYPES[k]['tab']]}.xlsx' download>⬇ Template</a></td></tr>" for i,(q,k) in enumerate(checklist.Q,1))
-ck_html = f"""<section id="start"><div class="sh"><div class="cn big">★</div><div><h2>Bắt đầu từ đây: Template theo loại việc</h2>
-<p>Chọn loại việc, tải đúng 1 template là đủ: sheet Checklist ở đầu, mỗi dòng bấm vào là tới tab step có đủ Template, Guide, Eval, Resources và Agent mode. Mỗi việc copy 1 file.</p></div></div>
-<p><b>Chọn loại việc:</b> trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
-<div class="tw"><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Loại việc</th><th>Timeline</th><th>Checklist</th><th>Tải</th></tr></thead><tbody>{ck_rows}</tbody></table></div>
+    shutil.copy(f"out/templates/{t['tab']}.xlsx", f"site/files/{templates.SLUG[t['tab']]}.xlsx")
+LAYER_STAGE = {"Strategy": [1, 2], "Development": [3, 4, 5], "Operation": [6, 7]}
+def dl(t):
+    return f"<a class='btn sm' href='files/{templates.SLUG[t]}.xlsx' download>⬇ {E(t)}</a>"
+layers_html = f"""<section id="start"><h2>3 tầng</h2>
+<div class="grid3">
+<div class="layer"><div class="lh">1 · STRATEGY</div><p>Đánh giá thực trạng, chọn bet, OKR, roadmap. Stage 1–2. Chạy đầu quý hoặc khi đổi chiến lược. Initiative được duyệt → chạy bằng template New Feature.</p>{dl("Strategy")}</div>
+<div class="layer"><div class="lh">2 · DEVELOPMENT</div><p>Từ vấn đề tới launch. Stage 3–5 (Problem & Solution, Testing, GTM). Mỗi việc copy 1 template theo loại.</p>{dl("Bug")} {dl("Small Improvement")} {dl("New Feature")}</div>
+<div class="layer"><div class="lh">3 · OPERATION</div><p>Vòng lặp chạy nền để người & agent luôn informed: metric, incident, feedback, experiment, review, update stakeholder. Stage 6–7. Không phải template – system là chính.</p><a class="btn sm" href="#cadence">Xem Operating Cadence</a> <a class='btn sm' href='files/operation/operating-cadence.xlsx' download>⬇ Cadence</a></div>
+</div>
+<h3>Chọn đúng chỗ</h3><p class="muted">Trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
+""" + "<div class='tw'><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Tầng</th><th>Dùng</th><th></th></tr></thead><tbody>" + "".join(
+    f"<tr><td>{i}</td><td>{E(q)}</td><td><span class='tag'>{E(layer)}</span></td><td><b>{E(res)}</b>{(' · ' + E(TPL[tab]['timeline']) + ' · ' + str(len(TPL[tab]['rows'])) + ' việc') if tab else ''}</td><td>{dl(tab) if tab else (chr(60) + 'a class=\'btn sm\' href=\'#cadence\'>Cadence' + chr(60) + '/a>')}</td></tr>"
+    for i, (q, res, layer, tab) in enumerate(checklist.Q, 1)) + """</tbody></table></div>
 <p class="warn">⚠️ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc thêm Risk &amp; Compliance Review.</p></section>"""
-shutil.copy("out/0-Source of Truth Directory.xlsx", "site/files/0-source-of-truth-directory.xlsx")
-sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(sot.uses(n,'out'))}</td><td>{E(sot.uses(n,'inp'))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
-sot_html = f"""<section id="sot"><div class="sh"><div class="cn big">0</div><div><h2>Source of Truth Directory</h2>
+loop_rows = "".join(f"<tr><td><b>{E(L[0])}</b></td><td>{E(L[1])}</td><td>{E(L[2])}</td><td>{E(L[3])}</td><td>{E(L[4])}</td><td>{E(L[6])}</td><td>{E(L[7])}</td></tr>" for L in cadence.LOOPS)
+inf_rows = "".join(f"<tr><td><b>{E(a)}</b></td><td>{E(b)}</td><td>{E(c)}</td><td>{E(d)}</td></tr>" for a, b, c, d, _ in cadence.INFORMED)
+cadence_html = f"""<section id="cadence"><div class="sh"><div class="cn big">⟳</div><div><h2>Operating Cadence</h2>
+<p>Không phải quy trình phát triển: đây là hệ thống chạy nền. System / agent gom & soạn; người chỉ can thiệp ở human gate hoặc khi escalate.</p>
+<a class="btn" href="files/operation/operating-cadence.xlsx" download>⬇ Tải Operating Cadence (.xlsx)</a></div></div>
+<div class="tw"><table><thead><tr><th>Loop</th><th>Tần suất</th><th>Trigger</th><th>Đọc từ SoT</th><th>System / agent làm</th><th>Informed</th><th>Human gate</th></tr></thead><tbody>{loop_rows}</tbody></table></div>
+<h3>Informed matrix</h3><div class="tw"><table><thead><tr><th>Stakeholder</th><th>Nhận gì</th><th>Từ loop</th><th>Tần suất</th></tr></thead><tbody>{inf_rows}</tbody></table></div></section>"""
+sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</span></td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(sot.uses(n,'out'))}</td><td>{E(sot.uses(n,'inp'))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
+sot_html = f"""<section id="sot"><div class="sh"><div class="cn big">≡</div><div><h2>Source of Truth Directory</h2>
 <p>Mỗi loại thông tin chỉ có 1 nơi lưu. Tải template, điền link và owner cho từng SoT.</p>
-<a class="btn" href="files/0-source-of-truth-directory.xlsx" download>⬇ Tải template SoT (.xlsx)</a></div></div>
+<a class="btn" href="files/source-of-truth-directory.xlsx" download>⬇ Tải template SoT (.xlsx)</a></div></div>
 <div class="tw"><table><thead><tr><th>Nhóm</th><th>Source of Truth</th><th>Chứa gì</th><th>Ghi ở step</th><th>Đọc ở step</th><th>Owner</th><th>Cập nhật</th></tr></thead><tbody>{sot_rows}</tbody></table></div></section>"""
-
 
 def slug(s):
     return "s" + s["id"].replace(".", "-")
@@ -84,15 +101,18 @@ for st in stages:
     fn = f'{st["num"]}-{st["name"]}.xlsx'
     rows = "".join(f'<li><a href="#{slug(s)}">{E(s["id"])} {E(s["name"])}</a></li>' for s in st["steps"])
     cards += f"""<a class="card" href="#stage{st['num']}"><div class="cn">{st['num']}</div><div><b>{E(st['name'])}</b><br><span class="muted">{E(st['desc'])}</span><br><span class="tag">{E(st['output'])}</span> <span class="tag">{E(st['pic'])}</span> <span class="tag">{E(st['freq'])}</span></div></a>"""
-sections = ""
+sections = "<h2 id='library' style='margin-top:56px'>Thư viện step (tra cứu & đào tạo)</h2><p class='muted'>Toàn bộ 47 step theo stage. Template ở trên đã chứa sẵn các step cần dùng.</p>"
+LAYER_OF = {n: L for L, ns in LAYER_STAGE.items() for n in ns}
 for st in stages:
+    if st["num"] in (1, 3, 6):
+        sections += f"<h3 class='layerh'>{LAYER_OF[st['num']].upper()}</h3>"
     fn = f'{st["num"]}-{st["name"]}.xlsx'
     sections += f"""
 <section id="stage{st['num']}">
 <div class="sh"><div class="cn big">{st['num']}</div><div><h2>{E(st['name'])}</h2><p>{E(st['desc'])}</p>
 <p><b>Output:</b> {E(st['output'])} · <b>PIC:</b> {E(st['pic'])} · <b>Tần suất:</b> {E(st['freq'])}</p>
 <p class="stageq">🎯 {E(st['stage_q'])}</p>
-<a class="btn" href="files/{fslug(st)}" download>⬇ Tải worksheet (.xlsx)</a></div></div>
+<a class="btn" href="files/library/{fslug(st)}" download>⬇ Tải worksheet (.xlsx)</a></div></div>
 {''.join(step_html(st, s) for s in st['steps'])}
 </section>"""
 
@@ -113,7 +133,7 @@ main{{padding:24px}}h2{{margin:0;font-size:24px}}h3{{margin-top:32px}}h4{{margin
 .cn{{flex:none;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}}.cn.big{{width:52px;height:52px;font-size:22px}}
 .how{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}}.box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}}
 section{{margin-top:56px;scroll-margin-top:56px}}.sh{{display:flex;gap:16px;margin-bottom:16px}}.sh p{{margin:4px 0}}
-.stageq{{font-weight:600}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
+.stageq{{font-weight:600}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0 8px}}.layer{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}}.layer p{{min-height:84px}}.lh{{font-weight:800;letter-spacing:1px;color:var(--acc)}}.layerh{{margin-top:48px;letter-spacing:2px;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:4px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
 details.step{{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;scroll-margin-top:56px}}
 summary{{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:52px 260px 1fr;gap:10px;align-items:baseline;list-style:none}}summary::-webkit-details-marker{{display:none}}
 .sid{{font-weight:700;color:var(--acc)}}.sname{{font-weight:600}}.sq{{color:var(--mut)}}
@@ -127,19 +147,17 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 @media(max-width:720px){{summary{{grid-template-columns:44px 1fr}}.sq{{grid-column:1/-1}}dl.meta{{grid-template-columns:1fr}}}}
 </style></head><body>
 <header><div class="in"><h1>Product Development Playbook</h1>
-<p>Quy trình phát triển sản phẩm 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
+<p>3 tầng: Strategy · Development · Operation. 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#start">Bắt đầu</a><a href="#how">Cách dùng</a><a href="#sot">Source of Truth</a>{nav}</div></nav>
+<nav><div class="in"><a href="#start">3 tầng</a><a href="#cadence">Operating Cadence</a><a href="#sot">Source of Truth</a><a href="#how">Cách dùng</a><a href="#library">Thư viện</a>{nav}</div></nav>
 <main>
-{ck_html}
-<h3>7 stage</h3>
-<div class="grid">{cards}</div>
+{layers_html}
 <h3 id="how">Cách dùng</h3>
 <div class="how">
 <div class="box"><b>Junior PO</b><ol>
-<li>Chọn step theo tình huống đang gặp. Đọc Câu hỏi cần chốt trước.</li>
+<li>Chọn tầng &amp; template ở bảng "Chọn đúng chỗ". Mỗi việc copy 1 template.</li>
 <li>Đọc Guide và Resources nếu chưa quen phương pháp.</li>
-<li>Điền Template trong worksheet (ô vàng), mỗi số có nguồn.</li>
+<li>Làm theo sheet Checklist; mỗi dòng mở tab step, điền Template (ô vàng), mỗi số có nguồn.</li>
 <li>Viết Kết luận 1–3 câu ở đầu tab.</li>
 <li>Tự chấm Eval, gửi reviewer chấm. Chưa PASS thì sửa theo mô tả mức 1/3/5.</li></ol></div>
 <div class="box"><b>AI Agent</b><ol>
@@ -152,6 +170,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <li><b>5 – Great:</b> sắc, định lượng, người khác dùng lại được ngay.</li>
 <li><b>PASS:</b> TB ≥ 3.5 và không tiêu chí nào &lt; 3.</li></ul></div>
 </div>
+{cadence_html}
 {sot_html}
 {sections}
 </main><footer>Product Development Playbook · Worksheet .xlsx import được vào Google Sheets / Excel / Lark Sheets.</footer>

@@ -23,7 +23,7 @@ def make(t):
     ws.sheet_view.showGridLines = False
     for i, (_, w) in enumerate(COLS2, 1):
         ws.column_dimensions[chr(64 + i)].width = w
-    put(ws, 1, 1, f'{t["name"].upper()} – TEMPLATE ALL-IN-ONE', Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 11)
+    put(ws, 1, 1, f'{t["layer"].upper()} · {t["name"].upper()} – TEMPLATE ALL-IN-ONE', Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 11)
     ws.row_dimensions[1].height = 26
     put(ws, 2, 1, "Copy cả file cho mỗi việc. Làm theo checklist từ trên xuống; bấm 'Mở step' để vào tab có Template, Guide, Eval, Resources và Agent mode của bước đó.",
         Font(name=F, size=9, italic=True, color="4B5563"), None, 11)
@@ -45,7 +45,8 @@ def make(t):
     ws.freeze_panes = ws.cell(r + 1, 1)
     first = r + 1
     dvs = DataValidation(type="list", formula1='"Chưa làm,Đang làm,Xong,Bỏ qua"', allow_blank=True); ws.add_data_validation(dvs)
-    for n, (sid, task, done, risk) in enumerate(t["rows"], 1):
+    for n, (sid, task, done, kind) in enumerate(t["rows"], 1):
+        risk = kind == "risk"
         r += 1
         if sid:
             s, st = STEP[sid], STG[sid]
@@ -56,6 +57,8 @@ def make(t):
             stage, step = "–", "Log bug"
         if risk:
             task = "⚠️ " + task + f" (bắt buộc nếu {risk_cell} = Có)"
+        if kind == "opt":
+            task = "(Tuỳ chọn) " + task
         vals = [n, stage, step, task, done, "", "", "Chưa làm", ""]
         for i, v in enumerate(vals, 1):
             put(ws, r, i, v, Font(name=F, size=10, bold=(i == 3)), FILL if i in (6, 7, 8, 9) else (RISK if risk else None))
@@ -76,7 +79,11 @@ def make(t):
     ws.conditional_formatting.add(f"H{first}:H{last}", CellIsRule(operator="equal", formula=['"Đang làm"'], fill=PatternFill("solid", fgColor="BFDBFE")))
     ws.conditional_formatting.add(f"K{first}:K{last}", CellIsRule(operator="equal", formula=['"PASS"'], fill=PatternFill("solid", fgColor="BBF7D0")))
     r += 2
-    put(ws, r, 1, "Ô vàng = cần điền. Dòng đỏ ⚠️ = bắt buộc khi đụng tiền / dữ liệu cá nhân / khuyến mãi. 'Bỏ qua' không tính vào tiến độ – ghi lý do ở Link output. Cột Eval tự lấy kết quả chấm của reviewer trong tab step.",
+    put(ws, r, 1, "Không có bước Monitor / Engage trong template: theo dõi metric, feedback, đọc experiment, post-launch review và báo stakeholder chạy tự động theo Operating Cadence (file operation/operating-cadence.xlsx).",
+        Font(name=F, size=9, bold=True, color="1E3A8A"), None, 11)
+    ws.row_dimensions[r].height = 30
+    r += 1
+    put(ws, r, 1, "Ô vàng = cần điền. Dòng đỏ ⚠️ = bắt buộc khi đụng tiền / dữ liệu cá nhân / khuyến mãi. '(Tuỳ chọn)' không cần thì chọn 'Bỏ qua'. 'Bỏ qua' không tính vào tiến độ – ghi lý do ở Link output. Cột Eval tự lấy kết quả chấm của reviewer trong tab step.",
         Font(name=F, size=9, italic=True, color="6B7280"), None, 11)
     ws.row_dimensions[r].height = 30
     ws.sheet_properties.pageSetUpPr.fitToPage = True
@@ -86,8 +93,7 @@ def make(t):
     return fn, len(refs)
 
 
-SLUG = {"1-Incident": "1-incident", "2-Bug": "2-bug", "3-Small Improvement": "3-small-improvement",
-        "4-New Feature": "4-new-feature", "5-Big Bet": "5-big-bet", "6-Recurring Cadence": "6-recurring-cadence"}
+SLUG = {"Strategy": "strategy/strategy", "Bug": "development/bug", "Small Improvement": "development/small-improvement", "New Feature": "development/new-feature"}
 if __name__ == "__main__":
     for t in TYPES:
         print(make(t))
