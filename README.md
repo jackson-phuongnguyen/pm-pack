@@ -3,6 +3,7 @@
 Quy trình phát triển sản phẩm 7 stage, 47 step. Mỗi step có: Câu hỏi cần chốt, Template output, Guide từng bước, Eval 1–5, Resources và Agent mode.
 
 - **Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
+- **Source of Truth Directory:** [`files/0-source-of-truth-directory.xlsx`](files/0-source-of-truth-directory.xlsx) – template, tự điền link & owner.
 - **Worksheet (.xlsx):** thư mục [`files/`](files/) – import được vào Lark Sheets / Google Sheets / Excel.
 
 | # | Stage | Output | PIC | Tần suất |
@@ -26,6 +27,7 @@ for i in 1 2 3 4 5 6 7; do
   name=$(python -c "import stage$i as m; print(f'{m.STAGE[\"num\"]}-{m.STAGE[\"name\"]}')")
   python build.py stage$i "out/$name.xlsx"
 done
+python sot.py           # template Source of Truth Directory
 python site.py          # tạo site/ (index.html + files/)
 cp -r site/. ..         # cập nhật trang Pages ở root repo
 ```

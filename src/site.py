@@ -8,6 +8,13 @@ def fslug(st):
     return f'{st["num"]}-' + re.sub(r"[^a-z0-9]+", "-", st["name"].lower()).strip("-") + ".xlsx"
 for st in stages:
     shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"site/files/{fslug(st)}")
+import sot
+shutil.copy("out/0-Source of Truth Directory.xlsx", "site/files/0-source-of-truth-directory.xlsx")
+sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(sot.uses(n,'out'))}</td><td>{E(sot.uses(n,'inp'))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
+sot_html = f"""<section id="sot"><div class="sh"><div class="cn big">0</div><div><h2>Source of Truth Directory</h2>
+<p>Mỗi loại thông tin chỉ có 1 nơi lưu. Tải template, điền link và owner cho từng SoT.</p>
+<a class="btn" href="files/0-source-of-truth-directory.xlsx" download>⬇ Tải template SoT (.xlsx)</a></div></div>
+<div class="tw"><table><thead><tr><th>Nhóm</th><th>Source of Truth</th><th>Chứa gì</th><th>Ghi ở step</th><th>Đọc ở step</th><th>Owner</th><th>Cập nhật</th></tr></thead><tbody>{sot_rows}</tbody></table></div></section>"""
 
 
 def slug(s):
@@ -112,7 +119,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <header><div class="in"><h1>Product Development Playbook</h1>
 <p>Quy trình phát triển sản phẩm 7 stage · {total} step. Mỗi step có Câu hỏi cần chốt, Template, Guide, Eval 1–5, Resources và Agent mode.</p>
 <p>Dùng để junior PO học dần, và để AI agent tự làm, tự kiểm.</p></div></header>
-<nav><div class="in"><a href="#how">Cách dùng</a>{nav}</div></nav>
+<nav><div class="in"><a href="#how">Cách dùng</a><a href="#sot">Source of Truth</a>{nav}</div></nav>
 <main>
 <div class="grid">{cards}</div>
 <h3 id="how">Cách dùng</h3>
@@ -133,6 +140,7 @@ ol.agent li,.res li{{margin:4px 0}}a{{color:var(--acc)}}footer{{color:var(--mut)
 <li><b>5 – Great:</b> sắc, định lượng, người khác dùng lại được ngay.</li>
 <li><b>PASS:</b> TB ≥ 3.5 và không tiêu chí nào &lt; 3.</li></ul></div>
 </div>
+{sot_html}
 {sections}
 </main><footer>Product Development Playbook · Worksheet .xlsx import được vào Lark Sheets / Google Sheets / Excel.</footer>
 </body></html>"""
