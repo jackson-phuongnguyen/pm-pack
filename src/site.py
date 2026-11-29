@@ -9,13 +9,15 @@ def fslug(st):
 for st in stages:
     shutil.copy(f'out/{st["num"]}-{st["name"]}.xlsx', f"site/files/{fslug(st)}")
 import sot, checklist
-shutil.copy("out/0-Checklist theo loai viec.xlsx", "site/files/0-checklist-theo-loai-viec.xlsx")
-ck_rows = "".join(f"<tr><td>{i}</td><td>{E(q)}</td><td><b>{E(checklist.TYPES[k]['name'])}</b></td><td>{E(checklist.TYPES[k]['timeline'])}</td><td>{len(checklist.TYPES[k]['rows'])} việc</td></tr>" for i,(q,k) in enumerate(checklist.Q,1))
-ck_html = f"""<section id="start"><div class="sh"><div class="cn big">★</div><div><h2>Bắt đầu từ đây: Checklist theo loại việc</h2>
-<p>PO chỉ cần dùng file này: chọn loại việc, copy sheet checklist tương ứng, cập nhật trạng thái từng dòng. Muốn làm sâu một dòng thì mở tab hướng dẫn được ghi ở cột cuối.</p>
-<a class="btn" href="files/0-checklist-theo-loai-viec.xlsx" download>⬇ Tải checklist (.xlsx)</a></div></div>
+import templates
+os.makedirs("site/files/templates", exist_ok=True)
+for t in checklist.TYPES:
+    shutil.copy(f"out/templates/{t['tab']}.xlsx", f"site/files/templates/{templates.SLUG[t['tab']]}.xlsx")
+ck_rows = "".join(f"<tr><td>{i}</td><td>{E(q)}</td><td><b>{E(checklist.TYPES[k]['name'])}</b></td><td>{E(checklist.TYPES[k]['timeline'])}</td><td>{len(checklist.TYPES[k]['rows'])} việc</td><td><a class='btn sm' href='files/templates/{templates.SLUG[checklist.TYPES[k]['tab']]}.xlsx' download>⬇ Template</a></td></tr>" for i,(q,k) in enumerate(checklist.Q,1))
+ck_html = f"""<section id="start"><div class="sh"><div class="cn big">★</div><div><h2>Bắt đầu từ đây: Template theo loại việc</h2>
+<p>Chọn loại việc, tải đúng 1 template là đủ: sheet Checklist ở đầu, mỗi dòng bấm vào là tới tab step có đủ Template, Guide, Eval, Resources và Agent mode. Mỗi việc copy 1 file.</p></div></div>
 <p><b>Chọn loại việc:</b> trả lời lần lượt, dừng ở câu "Có" đầu tiên.</p>
-<div class="tw"><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Loại việc</th><th>Timeline</th><th>Checklist</th></tr></thead><tbody>{ck_rows}</tbody></table></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Câu hỏi</th><th>Loại việc</th><th>Timeline</th><th>Checklist</th><th>Tải</th></tr></thead><tbody>{ck_rows}</tbody></table></div>
 <p class="warn">⚠️ Overlay: đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc thêm Risk &amp; Compliance Review.</p></section>"""
 shutil.copy("out/0-Source of Truth Directory.xlsx", "site/files/0-source-of-truth-directory.xlsx")
 sot_rows = "".join(f"<tr><td><span class='tag'>{E(g)}</td><td><b>{E(n)}</b></td><td>{E(w)}</td><td>{E(sot.uses(n,'out'))}</td><td>{E(sot.uses(n,'inp'))}</td><td>{E(o)}</td><td>{E(f)}</td></tr>" for g,n,w,o,f in sot.SOT)
@@ -111,7 +113,7 @@ main{{padding:24px}}h2{{margin:0;font-size:24px}}h3{{margin-top:32px}}h4{{margin
 .cn{{flex:none;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}}.cn.big{{width:52px;height:52px;font-size:22px}}
 .how{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}}.box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}}
 section{{margin-top:56px;scroll-margin-top:56px}}.sh{{display:flex;gap:16px;margin-bottom:16px}}.sh p{{margin:4px 0}}
-.stageq{{font-weight:600}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
+.stageq{{font-weight:600}}a.btn.sm{{padding:4px 10px;margin:0;font-size:13px}}.btn{{display:inline-block;margin-top:8px;padding:8px 14px;background:var(--acc);color:#fff;border-radius:8px;text-decoration:none;font-size:14px}}
 details.step{{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;scroll-margin-top:56px}}
 summary{{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:52px 260px 1fr;gap:10px;align-items:baseline;list-style:none}}summary::-webkit-details-marker{{display:none}}
 .sid{{font-weight:700;color:var(--acc)}}.sname{{font-weight:600}}.sq{{color:var(--mut)}}

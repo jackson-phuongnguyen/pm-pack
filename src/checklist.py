@@ -165,36 +165,40 @@ def sheet(wb, t):
     return n
 
 
-wb = Workbook()
-ws = wb.active; ws.title = "0-Chon loai viec"; ws.sheet_view.showGridLines = False
-for c, w in zip("ABCD", [6, 70, 22, 28]):
-    ws.column_dimensions[c].width = w
-put(ws, 1, 1, "CHỌN LOẠI VIỆC – trả lời lần lượt, dừng ở câu 'Có' đầu tiên", Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 4)
-ws.row_dimensions[1].height = 26
-r = 3
-for i, h in enumerate(["#", "Câu hỏi", "Có → Loại việc", "Mở checklist"], 1):
-    put(ws, r, i, h, Font(name=F, size=10, bold=True), HEAD)
 Q = [("Đang ảnh hưởng nhiều user, tiền, hoặc làm sập flow chính ngay lúc này?", 0),
      ("Có thứ gì đang chạy sai so với spec?", 1),
      ("Thay đổi làm khác hành vi user và mất ≤ 1 sprint?", 2),
      ("Mở segment, mô hình kinh doanh hoặc sản phẩm mới, hoặc mất > 1 quý?", 4),
      ("Còn lại", 3),
      ("Việc lặp lại không gắn với tính năng (daily / weekly / quarterly)", 5)]
-for i, (q, k) in enumerate(Q, 1):
-    r += 1
-    t = TYPES[k]
-    put(ws, r, 1, i); put(ws, r, 2, q); put(ws, r, 3, t["name"], Font(name=F, size=10, bold=True))
-    c = put(ws, r, 4, f'→ {t["tab"]}', Font(name=F, size=10, color="1D4ED8", underline="single"))
-    c.hyperlink = f"#'{t['tab']}'!A1"
-    ws.row_dimensions[r].height = 22
-r += 2
-put(ws, r, 1, "Overlay: việc thuộc loại nào cũng vậy – đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc làm các dòng ⚠️ Risk & Compliance trong checklist.",
-    Font(name=F, size=10, bold=True, color="B91C1C"), RISK, 4)
-ws.row_dimensions[r].height = 30
-r += 2
-put(ws, r, 1, "Cách dùng: copy sheet checklist tương ứng cho mỗi việc, điền Tên việc / PO / ngày, rồi cập nhật Trạng thái từng dòng. Muốn biết làm thế nào và chấm điểm ra sao thì mở file + tab ở cột 'Hướng dẫn chi tiết'.",
-    Font(name=F, size=9, italic=True, color="6B7280"), None, 4)
-ws.row_dimensions[r].height = 30
-for t in TYPES:
-    print(t["tab"], sheet(wb, t))
-wb.save("out/0-Checklist theo loai viec.xlsx")
+
+
+if __name__ == "__main__":
+    wb = Workbook()
+    ws = wb.active; ws.title = "0-Chon loai viec"; ws.sheet_view.showGridLines = False
+    for c, w in zip("ABCD", [6, 70, 22, 28]):
+        ws.column_dimensions[c].width = w
+    put(ws, 1, 1, "CHỌN LOẠI VIỆC – trả lời lần lượt, dừng ở câu 'Có' đầu tiên", Font(name=F, size=14, bold=True, color="FFFFFF"), DARK, 4)
+    ws.row_dimensions[1].height = 26
+    r = 3
+    for i, h in enumerate(["#", "Câu hỏi", "Có → Loại việc", "Mở checklist"], 1):
+        put(ws, r, i, h, Font(name=F, size=10, bold=True), HEAD)
+    for i, (q, k) in enumerate(Q, 1):
+        r += 1
+        t = TYPES[k]
+        put(ws, r, 1, i); put(ws, r, 2, q); put(ws, r, 3, t["name"], Font(name=F, size=10, bold=True))
+        c = put(ws, r, 4, f'→ {t["tab"]}', Font(name=F, size=10, color="1D4ED8", underline="single"))
+        c.hyperlink = f"#'{t['tab']}'!A1"
+        ws.row_dimensions[r].height = 22
+    r += 2
+    put(ws, r, 1, "Overlay: việc thuộc loại nào cũng vậy – đụng tiền, dữ liệu cá nhân hoặc khuyến mãi thì bắt buộc làm các dòng ⚠️ Risk & Compliance trong checklist.",
+        Font(name=F, size=10, bold=True, color="B91C1C"), RISK, 4)
+    ws.row_dimensions[r].height = 30
+    r += 2
+    put(ws, r, 1, "Cách dùng: copy sheet checklist tương ứng cho mỗi việc, điền Tên việc / PO / ngày, rồi cập nhật Trạng thái từng dòng. Muốn biết làm thế nào và chấm điểm ra sao thì mở file + tab ở cột 'Hướng dẫn chi tiết'.",
+        Font(name=F, size=9, italic=True, color="6B7280"), None, 4)
+    ws.row_dimensions[r].height = 30
+    for t in TYPES:
+        print(t["tab"], sheet(wb, t))
+    wb.save("out/0-Checklist theo loai viec.xlsx")
+

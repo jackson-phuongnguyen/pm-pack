@@ -3,7 +3,8 @@
 Quy trình phát triển sản phẩm 7 stage, 47 step. Mỗi step có: Câu hỏi cần chốt, Template output, Guide từng bước, Eval 1–5, Resources và Agent mode.
 
 - **Xem online:** https://jackson-phuongnguyen.github.io/pm-pack/
-- **Bắt đầu từ đây – Checklist theo loại việc:** [`files/0-checklist-theo-loai-viec.xlsx`](files/0-checklist-theo-loai-viec.xlsx) – Sự cố, Bug, Cải tiến nhỏ, Tính năng mới, Big bet, Nhịp định kỳ.
+- **Bắt đầu từ đây – Template all-in-one theo loại việc** ([`files/templates/`](files/templates/)): Sự cố, Bug, Cải tiến nhỏ, Tính năng mới, Big bet, Nhịp định kỳ. Mỗi file = Checklist + đủ tab step (Template, Guide, Eval, Resources, Agent mode). Mỗi việc copy 1 file.
+- **Thư viện theo stage** ([`files/`](files/)): 7 worksheet, dùng để tra cứu / đào tạo.
 - **Source of Truth Directory:** [`files/0-source-of-truth-directory.xlsx`](files/0-source-of-truth-directory.xlsx) – template, tự điền link & owner.
 - **Worksheet (.xlsx):** thư mục [`files/`](files/) – import được vào Google Sheets / Excel / Lark Sheets.
 
@@ -28,7 +29,7 @@ for i in 1 2 3 4 5 6 7; do
   name=$(python -c "import stage$i as m; print(f'{m.STAGE[\"num\"]}-{m.STAGE[\"name\"]}')")
   python build.py stage$i "out/$name.xlsx"
 done
-python checklist.py     # checklist theo loại việc
+python templates.py     # template all-in-one theo loại việc
 python sot.py           # template Source of Truth Directory
 python site.py          # tạo site/ (index.html + files/)
 cp -r site/. ..         # cập nhật trang Pages ở root repo
